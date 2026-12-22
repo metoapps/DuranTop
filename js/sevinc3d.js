@@ -203,5 +203,5 @@ function ciz(g,o){
  if(gol&&D.sevinc&&D.sevinc.konfeti&&!(D.AYAR&&D.AYAR.hareket===false))D.sevinc.konfeti(g,o,t);
  if(gol&&D.sevinc){g.save();g.textAlign='center';g.font='bold '+Math.max(11,Math.min(15,o.height*.055))+'px Arial';g.fillStyle='#f5e8ca';g.shadowColor='#000';g.shadowBlur=3;g.fillText(D.sevinc.names[id]||'',o.x,o.y+22);g.restore();}
  return true;}
-D.sevinc3d={yukle:yukle,hazir:hazir,ciz:ciz,SURE:SURE,_durus:durus,_hareket:{imza:IMZA,zipla:zipla,alkis:alkis,kacti:kacti,direk:direk},_sec:sec,_yuzHali:yuzHali};
+D.sevinc3d={_kafaAg:kafaAg,yukle:yukle,hazir:hazir,ciz:ciz,SURE:SURE,_durus:durus,_hareket:{imza:IMZA,zipla:zipla,alkis:alkis,kacti:kacti,direk:direk},_sec:sec,_yuzHali:yuzHali};
 })(typeof globalThis!=='undefined'?globalThis:window);

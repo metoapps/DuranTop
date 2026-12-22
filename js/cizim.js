@@ -484,14 +484,14 @@
     if (!b || !pos || pos.tip !== 'frikik' || !DT.baraj3d || !DT.baraj3d.isit) return;
     (b.oyuncular || DT.baraj.kur(pos)).forEach(function (player, i) {
       var st = DT.baraj.durum(player, 0);
-      DT.baraj3d.isit(izdus, { x: b.merkezX + b.px * player.off, y: 0, z: b.merkezZ + b.pz * player.off, boy: st.boy }, i, { makeCanvas: yerelCanvas, dpr: dpr, surum: kamSurum });
+      DT.baraj3d.isit(izdus, { x: b.merkezX + b.px * player.off, y: 0, z: b.merkezZ + b.pz * player.off, boy: st.boy, topX: pos.bx }, i, { makeCanvas: yerelCanvas, dpr: dpr, surum: kamSurum });
     });
   }
   function barajCiz(g, ogeler) {
     if (!pos || pos.tip !== 'frikik') return;
     var b=ogeler.baraj, players=b.oyuncular||DT.baraj.kur(pos);
     players.map(function(player,i){var q=izdus(b.merkezX+b.px*player.off,0,b.merkezZ+b.pz*player.off);return{player:player,i:i,d:q?q.d:0};}).sort(function(a,c){return c.d-a.d;}).forEach(function(e){var player=e.player,i=e.i,state=DT.baraj.durum(player,ogeler.zaman||0),x=b.merkezX+b.px*player.off,z=b.merkezZ+b.pz*player.off;
-      if(!(DT.baraj3d&&DT.baraj3d.oyuncu(g,izdus,{x:x,y:state.y,z:z,boy:state.boy,poz:state.poz},i,{t:(root.performance?root.performance.now():0)/1000,makeCanvas:yerelCanvas,dpr:dpr,surum:kamSurum})))DT.model3d.barajCiz(g,izdus,{x:x,y:state.y,z:z,boy:state.boy},i);
+      if(!(DT.baraj3d&&DT.baraj3d.oyuncu(g,izdus,{x:x,y:state.y,z:z,boy:state.boy,poz:state.poz,topX:pos.bx},i,{t:(root.performance?root.performance.now():0)/1000,makeCanvas:yerelCanvas,dpr:dpr,surum:kamSurum})))DT.model3d.barajCiz(g,izdus,{x:x,y:state.y,z:z,boy:state.boy},i);
     });
   }
 

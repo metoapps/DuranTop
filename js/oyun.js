@@ -331,7 +331,7 @@
     var zaman = typeof zamanVerilen === 'number' ? zamanVerilen : (zamanVerilen === null ? null : (cubukAktif() ? cubukDegeri(now) : null));
     if (fifaMod() && !(d.fifa && d.fifa.atis)) return;   // FIFA frikikte yalnız sayaç vurdurur
     d.fifa = { faz: null }; fifaYaz();
-    var girdi = { pos: d.pos, aim: d.aim, contact: d.contact, falso: d.falso, zaman: zaman, seed: d.seed,guc:d.guc,durus:d.durus,temasFizigi:true,enerjiFizigi:true,takipFizigi:true,yerTakibi:true,golGeometrisi:true,penaltiTahmin:true,sabitKol:true,antrenman: d.mod === 'antrenman',falsoDenge:true,akilliFrikik:true,kaleciV13:true,kaleciV14:true,balistikDalis:true,direkFizigi:true,kural10:d.mod!=='resmi',juninho:juninhoAcik()||undefined,ruzgar:ruzgarDizi(),ruzgarKupa:d.mod==='resmi'&&d.ruzgar?ruzgarDizi():undefined,seviye:d.mod==='hayat'?DT.modlar.hayatZorluk(d.hayatGol).seviye:undefined };
+    var girdi = { pos: d.pos, aim: d.aim, contact: d.contact, falso: d.falso, zaman: zaman, seed: d.seed,guc:d.guc,durus:d.durus,temasFizigi:true,enerjiFizigi:true,takipFizigi:true,yerTakibi:true,golGeometrisi:true,penaltiTahmin:true,sabitKol:true,antrenman: d.mod === 'antrenman',falsoDenge:true,akilliFrikik:true,kaleciV13:true,kaleciV14:true,balistikDalis:true,direkFizigi:true,kural10:d.mod!=='resmi',juninho:juninhoAcik()||undefined,barajGorus:d.mod==='antrenman'||undefined,ruzgar:ruzgarDizi(),ruzgarKupa:d.mod==='resmi'&&d.ruzgar?ruzgarDizi():undefined,seviye:d.mod==='hayat'?DT.modlar.hayatZorluk(d.hayatGol).seviye:undefined };
     if(d.mod==='resmi' && DT.live){
       var requestIdx=d.idx,requestPlayer=d.karakter,requestRoom=DT.live.getState().room.id;
       d.faz='gonderiliyor';$('vurBtn').disabled=true;$('vurBtn').textContent='Kaydediliyor…';
@@ -687,6 +687,7 @@
 
   function temasCiz(){var cv=$('temasTop'),g=cv.getContext('2d'),x=110+d.contact.x*90,y=110-d.contact.y*90;
     g.clearRect(0,0,220,220);var fill=g.createRadialGradient(78,65,5,110,110,100);fill.addColorStop(0,'#fff');fill.addColorStop(1,'#aaa');g.fillStyle=fill;g.beginPath();g.arc(110,110,95,0,Math.PI*2);g.fill();g.strokeStyle='#555';g.lineWidth=2;for(var i=0;i<5;i++){var a=i*Math.PI*2/5;g.beginPath();g.moveTo(110,110);g.lineTo(110+Math.cos(a)*90,110+Math.sin(a)*90);g.stroke();}g.fillStyle='#111';g.beginPath();for(i=0;i<5;i++){a=i*Math.PI*2/5-Math.PI/2;g.lineTo(110+Math.cos(a)*25,110+Math.sin(a)*25);}g.closePath();g.fill();if(juninhoAcik()){var J=DT.ucus.JUNINHO,ic=DT.ucus.juninhoMu(d.contact);g.beginPath();g.arc(110,110-J.merkezY*90,J.yaricap*90,0,Math.PI*2);g.fillStyle=ic?'rgba(255,196,40,.55)':'rgba(255,196,40,.22)';g.fill();g.setLineDash([5,4]);g.strokeStyle='#d99a00';g.lineWidth=2.5;g.stroke();g.setLineDash([]);}g.strokeStyle='#3ddc84';g.lineWidth=4;g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.stroke();
+    $('temasOnay').textContent=juninhoAcik()&&DT.ucus.juninhoMu(d.contact)?'Juninho vur':'Ortadan vur';
     $('temasNot').textContent=juninhoAcik()&&DT.ucus.juninhoMu(d.contact)?'Juninho vuruşu · en az %65 güç: top yalpalar':(Math.abs(d.contact.x)<.12?'Düz':d.contact.x<0?'Sağa falso':'Sola falso')+' · '+(d.contact.y<-.15?'Yükselen':d.contact.y>.15?'Öne dönüşlü':'Dengeli')+' şut';
   }
   /* Duruş (vücut yönü) ile nişan (topun gideceği yer) AYRI şeylerdir: ikisi aynı ekranda ama bağımsız oklarla seçilir.

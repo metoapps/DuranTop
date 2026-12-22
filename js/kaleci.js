@@ -139,6 +139,7 @@ function dalisK10(y0,yT,tS,dur,yer){var g=A.yercekimi,tH=tS+Math.max(.14,dur),h=
   egim:function(t){return sm((t-egimBas)/egimSure);}};}
 function takipPlan(tip,practice,noise,o){
  var K=A.kaleci,sv=o.kural10===true?clamp(o.seviye||0,0,1):0,pYK=K.penaltiYanlisKose*(1-sv*.85),pFM=K.frikikMerkezHatasi*(1-sv*.85)*(o.frikikAI?.4:1),first=K.tepki[tip]+(o.kural10&&tip==='frikik'?(o.frikikAI?.02:.05):K.okumaGecikme[tip])+(practice?A.antrenman.tepkiEk*(1-sv):0)-sv*.04-(o.kaleciV13&&o.frikikAI?.05:0);   // rules 13: first read 50 ms earlier; historical rules untouched. // seviye: tepki 0,04 sn kısalır, yanlış karar ihtimali %85'e kadar azalır   // kural 10: frikikte okuma 0,30→0,05 sn
+ if(o.gorusT>0)first=Math.max(first,o.gorusT+K.tepki[tip]+(practice?A.antrenman.tepkiEk:0));   // top barajın arkasından çıkınca görülür, normal tepki süresi ondan sonra başlar (yalnız antrenman)
  var nx=noise()*K.hedefGurultuX*(o.frikikAI?.75:1),ny=noise()*K.hedefGurultuY*(o.frikikAI?.75:1),decision=o.decision===undefined?1:o.decision;
  var vmax=(tip==='frikik'?K.frikikHiz:K.penaltiHiz)-(practice?A.antrenman.hizAzalt*(1-sv):0)+sv*1.2;
  var segments=[],wrong=false,lapse=false,chosen=false,reads=[];

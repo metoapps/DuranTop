@@ -47,4 +47,8 @@ function ilkTemas(b,path,R){for(var i=1;i<path.length;i++){var a=path[i-1],p=pat
  var lateral=(x-b.merkezX)*b.px+(z-b.merkezZ)*b.pz;
  for(var n=0;n<b.oyuncular.length;n++){var shapes=parcalar(b.oyuncular[n],t);for(var k=0;k<shapes.length;k++){var s=shapes[k];if(distance(lateral,y,s.a,s.b)<=s.r+R)return {index:i,player:n,part:s.ad,t:t,x:x,y:y,z:z};}}
  }}return null;}
-D.baraj={GORUNUM:GORUNUM,sayi:sayi,yanKayma:yanKayma,kur:kur,durum:durum,parcalar:parcalar,ilkTemas:ilkTemas};})(typeof globalThis!=='undefined'?globalThis:window);
+/* KALECİNİN GÖRÜŞÜ (yalnız antrenman, girdi.barajGorus). Kaleci gözünden topa çizilen doğru bir baraj oyuncusunun bedeninden geçiyorsa top görünmez.
+ * Topun ilk göründüğü anı (sn) verir. Fikir: github.com/abahodirov/freekick-simulator (MIT), kaleci topu barajı geçince görür; hesap bu oyuna göre baştan yazıldı. */
+function gorunurAn(b,path,goz){var dk=(goz.x-b.merkezX)*b.ux+(goz.z-b.merkezZ)*b.uz;for(var i=0;i<path.length;i++){var p=path[i],dp=(p.x-b.merkezX)*b.ux+(p.z-b.merkezZ)*b.uz;if(dp>=0||dk<=0)return p.t;
+ var u=-dp/(dk-dp),lat=(p.x+(goz.x-p.x)*u-b.merkezX)*b.px+(p.z+(goz.z-p.z)*u-b.merkezZ)*b.pz,y=p.y+(goz.y-p.y)*u,kapali=b.oyuncular.some(function(q){var d=durum(q,p.t);return Math.abs(lat-d.off)<.27&&y>d.y-.05&&y<d.y+d.boy;});if(!kapali)return p.t;}return path.length?path[path.length-1].t:0;}
+D.baraj={gorunurAn:gorunurAn,GORUNUM:GORUNUM,sayi:sayi,yanKayma:yanKayma,kur:kur,durum:durum,parcalar:parcalar,ilkTemas:ilkTemas};})(typeof globalThis!=='undefined'?globalThis:window);
