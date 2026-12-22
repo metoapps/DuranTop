@@ -36,3 +36,4 @@ Ayrıntı için `DEGISIKLIK-<sürüm>.md` dosyalarına bak. Sıra: eskiden yeniy
 | 20261031a | Haftalık otomatik kupa (Cmt 13:00 – Pazar 19:00), 3 oyun ve toplam puan, gizli sıralama Pazar 19:00'da açıklanır, geçen hafta sonucu |
 | 20261102a | Kupada rüzgâr (kural 15, yeni haftadan), 3 oyun düzeltmesi |
 | 20261222b | Üç gerçek hareket kaydıyla koşu ve vuruş, beş oyuncuya ortak 3B beden ; koşu köşeyi ele vermez (yalnız görsel) |
+| 20261222c | Gerçekçi kaleci bedeni ve dalışı; file çizim sırası düzeltmesi (yalnız görsel) |

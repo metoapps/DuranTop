@@ -458,7 +458,8 @@
     g.fillStyle = renk;        g.beginPath(); g.arc(ayak.x, ayak.y - (boy - 0.14) * s, 0.14 * s, 0, 6.3); g.fill(); // kafa
   }
 
-  function kaleciCiz(g, k, baraj) {
+  function kaleciCiz(g, k, baraj, top) {
+    if(DT.kaleciBeden&&DT.kaleciBeden.ciz(g,izdus,k,pos.D,{tip:pos.tip,barajYan:baraj&&baraj.merkezX<0?-1:1,top:top,viewport:{width:W,height:H,dpr:dpr}}))return;   // gerçekçi beden (js/kaleci-beden.js)
     if(DT.kaleci3d){DT.kaleci3d.ciz(g,izdus,k,pos.D,{tip:pos.tip,barajYan:baraj&&baraj.merkezX<0?-1:1});return;}
     if(DT.model3d){DT.model3d.kaleciCiz(g,izdus,k,pos.D);return;}
     var keeper = gorseller['_kaleci-v3'];
@@ -847,7 +848,7 @@
     var liste = [];
     var D = pos.D;
     var kd = izdus(0, 1, D + 0.25);
-    if (d.kaleci && pos.tip !== 'hedef') liste.push({ z: kd ? kd.d : 1e9, ciz: function () { kaleciCiz(g, d.kaleci, d.baraj); } });
+    if (d.kaleci && pos.tip !== 'hedef') liste.push({ z: kd ? kd.d : 1e9, ciz: function () { kaleciCiz(g, d.kaleci, d.baraj, d.top); } });
     // Hedef ağı: kale ağzına gerili delikli ağ; derinliğe göre topla sıralanır (delikten geçen top arkasında kalır).
     if (d.altin && pos.tip !== 'hedef') { var ad = izdus(0, 1.2, pos.D); liste.push({ z: ad ? ad.d + 0.005 : 1e9, ciz: function () { altinCiz(g, d.altin); } }); }   // altın bölge (antrenman)
     if (pos.tip === 'hedef' && DT.hedef) { var hd = izdus(0, 1.2, pos.D); liste.push({ z: hd ? hd.d : 1e9, ciz: function () { DT.hedef.ciz(g, izdus, pos.D, d.hedefVurulan, d.hedefSecili); } }); }
@@ -866,7 +867,7 @@
         var coordinate=face.kind==='x'?0:face.kind==='y'?1:2;
         var hidden=(kam.C[coordinate]-face.value)*(farBall[face.kind]-face.value)<0;
         var ballDepth=izdus(farBall.x,farBall.y,farBall.z);
-        if(ballDepth)depth=ballDepth.d+(hidden?-.002:.002);
+        if(ballDepth)depth=hidden?Math.min(depth,ballDepth.d-.002):Math.max(depth,ballDepth.d+.002);   // file topa göre yer değiştirir ama asla kalecinin önüne geçmez
       }
       liste.push({z:depth,ciz:function(){var cache=kaleArkaCache;g.drawImage(face.canvas,cache.x,cache.y,cache.w,cache.h);}});
     });
