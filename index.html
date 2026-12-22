@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="css/stil.css?v=20261021a">
+  <link rel="stylesheet" href="css/stil.css?v=20261222l">
 </head>
 <body>
   <div id="yukleme" role="status">Görseller yükleniyor…</div>
@@ -116,11 +116,13 @@
       <button id="gucOnay" class="btn ana" type="button">Hedefi seç</button>
     </div>
     <div id="temasPanel" class="temas-panel saha-secimi" hidden>
-      <h2>2/3 · Topun neresine?</h2><details class="secim-yardim"><summary>Temas ipuçları</summary><p>Merkez: temiz şut · Alt: yükselen top · Üst: bastırılan top<br>Yanlar: falso · Sarı bölge (antrenman ve hedef ağı): Juninho vuruşu, sert vurunca top dönmeden yalpalar · Hedef, temiz vuruş yönüdür; temas varış yerini değiştirir.</p></details>
+      <h2>2/3 · Topun neresine?</h2><details class="secim-yardim"><summary>Temas ipuçları</summary><p>Merkez: temiz şut · Alt: yükselen top · Üst: bastırılan top<br>Yanlar: falso · Sarı bölge (antrenman ve hedef ağı): Juninho vuruşu, sert vurunca top dönmeden yalpalar · Mavi bölge (antrenman penaltısı): Panenka, yumuşak vur · Hedef, temiz vuruş yönüdür; temas varış yerini değiştirir.</p></details>
+      <button id="durSec" class="btn dur-sec" type="button" aria-pressed="false" hidden>Duraklamalı koşu: kapalı</button>
       <canvas id="temasTop" width="220" height="220" aria-label="Top üzerinde temas noktasını seç"></canvas>
       <p id="temasNot">Merkeze temas · Düz şut</p>
       <button id="temasOnay" class="btn ana" type="button">Ortadan vur</button>
     </div>
+    <div class="dur-kose" id="durKose" hidden role="group" aria-label="Duraklama: köşe seç"><p>Kaleciye bak, köşeyi seç!</p><div><button id="durSol" type="button">◀ Sol</button><button id="durOrta" type="button">Orta</button><button id="durSag" type="button">Sağ ▶</button></div></div>
     <div class="fifa-tik" id="fifaTik" hidden role="button" aria-label="İbre alanı: yeşile gelince dokun"><canvas id="fifaSayacBuyuk" width="240" height="240" aria-hidden="true"></canvas><span id="fifaTikYazi" role="status">Yeşile gelince dokun!</span></div>
     <div class="alt" id="alt" hidden>
       <div class="falso" id="falsoKutu" hidden>
@@ -184,9 +186,9 @@
   <script src="js/model3d.js?v=20261026a"></script>
   <script src="js/kaleci3d.js?v=20261026a"></script>
   <script src="js/baraj3d.js?v=20261222k"></script>
-  <script src="js/kaleci.js?v=20261222k"></script>
-  <script src="js/ucus.js?v=20261222j"></script>
-  <script src="js/fizik.js?v=20261222k"></script>
+  <script src="js/kaleci.js?v=20261222l"></script>
+  <script src="js/ucus.js?v=20261222l"></script>
+  <script src="js/fizik.js?v=20261222l"></script>
   <script src="js/hedef.js?v=20261222j"></script>
   <script src="js/ag.js?v=20261010b"></script>
   <script src="js/puan.js?v=20261005ab"></script>
@@ -205,7 +207,7 @@
   <script src="js/taraftar.js?v=20261222i"></script>
   <script src="js/cizim.js?v=20261222k"></script>
   <script src="js/canli.js?v=20261102a"></script>
-  <script src="js/oyun.js?v=20261222k"></script>
+  <script src="js/oyun.js?v=20261222l"></script>
   <div id="seriKutu" class="seri-kutu" hidden>🔥 ×1.5</div>
   <div id="rozetToast" class="rozet-toast" hidden></div>
   <div id="ruzgarKutu" class="ruzgar-kutu" hidden><div class="ruzgar-kadran"><span id="ruzgarOk" class="ruzgar-ok">➤</span></div><div class="ruzgar-metin"><div class="ruzgar-satir"><span id="ruzgarYaz" class="ruzgar-yaz">0</span><span class="ruzgar-birim">m/sn</span></div><span id="ruzgarSev" class="ruzgar-sev">RÜZGÂR</span></div></div>

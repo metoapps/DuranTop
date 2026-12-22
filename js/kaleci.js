@@ -13,7 +13,13 @@ function oku(yol,t){
  var vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt,vz=(b.z-a.z)/dt;if(vz<=1e-6)return null;
  var rem=(end.z-b.z)/vz;return {x:b.x+vx*rem,y:b.y+vy*rem-.5*A.yercekimi*rem*rem,t:b.t,arrival:b.t+rem};
 }
+/* DURAKLAMALI KOŞU ve PANENKA (yalnız antrenman). alisma: bu turda aynı numara kaç kez yapıldı; kaleci alışır.
+ * Duraklama: kaleci belli olasılıkla kanar (bir yana kayar, erken yatar). Kanmazsa ayakta bekler, topu görünce atlar. Karar vuruştan ve nişandan bağımsız tohumdan gelir. */
+var DUR={kanma:.65,azalma:.13,enAz:.15,okuma:.60},PAN={merkez:.22,artis:.22,enCok:.88};
+function durKarar(r,n){var a=r(),b=r(),c=r();return{kandi:a<Math.max(DUR.enAz,DUR.kanma-DUR.azalma*n),yon:b<.5?-1:1,okur:c<DUR.okuma};}
 function planla(target,tip,practice,noise,T,options){
+ if(options&&options.dur&&tip==='penalti')return penaltiPlan(practice,noise,options);
+ if(options&&options.panenka&&tip==='penalti')return penaltiPlan(practice,noise,options);
  if(options&&options.penaltiTahmin&&tip==='penalti'){
   /* Kural 10 (yalnız antrenman/hedef): YAVAŞ penaltıda (varış 0,9 sn'den geç) kaleci vuruşla birlikte yere yatmaz; topu izler (frikikteki gibi yan adım, geç dalış).
    * Hızlı penaltıda yön vuruştan önce seçilir (rules 9) ve değişmez. Yavaş toptan sonra yanlış köşe yok. */
@@ -91,7 +97,10 @@ function penaltiPlan(practice,noise,o){
  /* Kural 14 (kaleciV14): ortaya atılan penaltı her güçte %93-100 gol oluyordu (kaleci %8-14 ihtimalle yerinde kalıyor, kalınca da topa kaymıyordu). Artık kaleci daha sık yerinde kalır
   * (MERKEZ14) ve yerinde kalınca topu görüp ona kayar; ortası köşelerden daha kolay değildir. Kural 13 ve öncesi kayıtlar aynen tekrarlanır. */
  var V14=o.kaleciV14===true,k10=!!o.kural10,merkez=V14?MERKEZ14:o.kaleciV13?(k10?.14:.08):(k10?.24:.14),dir=decision<merkez?0:decision<(1+merkez)/2?-1:1,start=-.10,x=dir*2.20;
- if(k10&&dir){var ex=o.preExtent===undefined?.5:o.preExtent;x=dir*(ex<.55?2.20:1.0+.9*((ex-.55)/.45));}
+ if(o.panenka&&!o.dur){merkez=Math.min(PAN.enCok,PAN.merkez+PAN.artis*(o.alisma||0));dir=decision<merkez?0:decision<(1+merkez)/2?-1:1;x=dir*2.20;}
+ var ipucu=0;if(o.dur&&o.dur.kandi){dir=o.dur.yon;x=dir*2.20;start=-.22;ipucu=dir*.60;}   // kandı: önce yarım adım kayar, sonra erken yatar
+ else if(o.dur){var by=o.hedefX<-.9?-1:o.hedefX>.9?1:0;dir=o.dur.okur?by:(by?(o.dur.yon>0?-by:0):o.dur.yon);x=dir*2.20;}   // kanmadı: ayakta bekler, %60 şutçunun gövdesinden yönü okur; ipucu vermez
+ if(k10&&dir&&!o.dur){var ex=o.preExtent===undefined?.5:o.preExtent;x=dir*(ex<.55?2.20:1.0+.9*((ex-.55)/.45));}
  /* Kaleci sezgisi (yalnız hayatta kal): seviye arttıkça, belli bir olasılıkla (en çok %45) kaleci doğru köşeyi seçer. Seçim yine vuruştan ÖNCE yapılmış olur (görüntüde değişmez), yalnız isabeti artar. */
  if(sv>0&&o.hedefX!==undefined&&(o.decision===undefined?1:o.decision)<.45*sv)dir=o.hedefX<-.9?-1:o.hedefX>.9?1:0,x=dir*2.20;
  var vmax=K.penaltiHiz-(practice?A.antrenman.hizAzalt*(1-sv):0)+sv*1.2;   // hayatta kal modunda kaleci seviyesi (0..1): +1,2 m/sn'ye kadar hız
@@ -117,12 +126,14 @@ function penaltiPlan(practice,noise,o){
   if(recovery)y=ground+(1-ground)*recovery;
   var dive=dir!==0&&(bal?t>=bal.tDal:u>.08)&&recovery<1,observed=t>=readT,handY=1;
   for(var i=0;i<reads.length&&reads[i].t<=t;i++){var hu=clamp((t-reads[i].t)/.10,0,1);handY+=(reads[i].y-handY)*hu*hu*(3-2*hu);}
-  return {x:x*e,y:y,poz:dive?'dal':'bekle',yon:dive?dir:0,ilerleme:u,egim:egim,eylem:dir?'dal':'bekle',eskiKol:false,
+  var kay=ipucu?clamp((t+1.45)/.40,0,1):0;kay=ipucu*kay*kay*(3-2*kay);
+  if(ipucu&&t<start)return{x:kay,y:1,poz:'bekle',yon:0,ilerleme:0,eylem:'bekle',eskiKol:false,low:false,high:false,block:0,landing:false,recovery:0,airborne:false,yuruyor:t>-1.45&&t<-1.05,adimFaz:(t+1.45)*2.4};
+  return {x:x*e+kay*(1-e),y:y,poz:dive?'dal':'bekle',yon:dive?dir:0,ilerleme:u,egim:egim,eylem:dir?'dal':'bekle',eskiKol:false,
     low:observed&&gy<.6&&recovery<1,high:observed&&gy>1.75&&t<fallStart+.4,block:0,
     reachHeight:observed?handY:undefined,reachBlend:clamp((t-readT)/.14,0,1),
     landing:landed&&dir!==0,recovery:recovery,airborne:dive&&!landed};
  }
- return {onKarar:true,kararYon:dir,baslamaT:start,yanlisKose:!!(seen&&dir&&Math.abs(seen.x)>.75&&dir*seen.x<0),merkezHatasi:false,
+ return {onKarar:true,kararYon:dir,kandi:o.dur?o.dur.kandi:undefined,baslamaT:start,yanlisKose:!!(seen&&dir&&Math.abs(seen.x)>.75&&dir*seen.x<0),merkezHatasi:false,
   eylem:dir?'dal':'bekle',tepki:start,okumaT:readT,sans:true,hedefX:x,hedefY:targetY,okunanX:seen?seen.x:0,okunanY:gy,
   gozlemler:reads,konum:konum,cizimKonum:konum};
 }
@@ -205,5 +216,5 @@ function model(k){
 }
 function tutarMi(plan,t,p){return DT.model3d.ballHits(plan.konum(t),p,A.kale.topYaricap,plan.D);}
 
-DT.kaleci={planla:planla,tutarMi:tutarMi,model:model,siluet:function(k){return DT.KALECI_SILUET[k.poz==='dal'?(k.yon<0?1:2):0];}};
+DT.kaleci={durKarar:durKarar,planla:planla,tutarMi:tutarMi,model:model,siluet:function(k){return DT.KALECI_SILUET[k.poz==='dal'?(k.yon<0?1:2):0];}};
 })(typeof globalThis!=='undefined'?globalThis:window);

@@ -67,6 +67,7 @@
   /* girdi: { pos:{tip,bx,D}, aim:{x,y}, falso:-1|0|1, zaman:0..1|null, seed:int, antrenman:bool } */
   function hesapla(girdi) {
     var pos = girdi.pos, aim = girdi.aim;
+    var durK = girdi.dur && pos.tip === 'penalti' ? DT.kaleci.durKarar(mulberry32((girdi.seed|0)^0x5D0BE11),girdi.alisma||0) : undefined;   // duraklamalı koşu (yalnız antrenman): kaleci kandı mı, hangi yana; nişandan bağımsız
     var rng = mulberry32(girdi.seed | 0);
     function gauss() {
       var u = Math.max(rng(), 1e-9), v = rng();
@@ -81,7 +82,7 @@
     var kontrolSapmasi=hata*DT.koseBandi(aim)/bant;
     var bandaGirdi = zamanVar && Math.abs(hata) <= bant;
     var quality = Math.exp(-Math.pow(hata / (0.18*bant/A.zaman.bant), 2));
-    var flight = girdi.enerjiFizigi===true ? DT.ucus.energyLaunch(pos,aim,girdi.contact||{x:0,y:0},kontrolSapmasi,quality,gauss,girdi.guc,girdi.takipFizigi===true,girdi.kural10===true?{hata:hata,bant:bant,ruzgar:girdi.ruzgar,juninho:girdi.juninho===true?(girdi.seed|0):undefined}:null,girdi.falsoDenge===true,girdi.ruzgarKupa) : DT.ucus.hedefliLaunch(pos,aim,girdi.contact||{x:0,y:0},kontrolSapmasi,quality,gauss,girdi.guc,girdi.gucZorlugu!==false,girdi.temasFizigi===true);
+    var flight = girdi.enerjiFizigi===true ? DT.ucus.energyLaunch(pos,aim,girdi.contact||{x:0,y:0},kontrolSapmasi,quality,gauss,durK?girdi.guc*.92:girdi.guc,girdi.takipFizigi===true,girdi.kural10===true?{hata:hata,bant:bant,ruzgar:girdi.ruzgar,juninho:girdi.juninho===true?(girdi.seed|0):undefined,panenka:girdi.panenka===true}:null,girdi.falsoDenge===true,girdi.ruzgarKupa) : DT.ucus.hedefliLaunch(pos,aim,girdi.contact||{x:0,y:0},kontrolSapmasi,quality,gauss,girdi.guc,girdi.gucZorlugu!==false,girdi.temasFizigi===true);
     var cx=flight.contact.x,cy=flight.contact.y,bx=pos.bx,D=pos.D,T=flight.T,dt=1/120,ornekler=flight.yol;
     var ax=flight.son.x,ay=flight.son.y;
 
@@ -104,7 +105,7 @@
     var son = ornekler[ornekler.length - 1];
     var gecis = { x: son.x, y: son.y };
     var gorusT = girdi.barajGorus===true&&baraj ? DT.baraj.gorunurAn(baraj,ornekler,{x:0,y:1.72,z:D-.5}) : undefined;   // yalnız antrenman: baraj kalecinin görüşünü kapatır
-    var plan = DT.kaleci.planla(gecis, pos.tip, !!girdi.antrenman, gauss, T,{kaleciV13:girdi.kaleciV13===true,kaleciV14:girdi.kaleciV14===true,balistik:girdi.balistikDalis===true,akilliFrikik:girdi.akilliFrikik===true,seviye:girdi.seviye,hedefX:gecis.x,decision:rng(),penaltiTahmin:girdi.penaltiTahmin===true,preDecision:girdi.penaltiTahmin?mulberry32((girdi.seed|0)^0x50394B31)():undefined,preExtent:(girdi.kural10===true&&girdi.penaltiTahmin)?mulberry32((girdi.seed|0)^0x7A3C15E9)():undefined,quality:quality,speed:flight.speed,yol:ornekler,sabitKol:girdi.sabitKol===true,enerjiFizigi:girdi.enerjiFizigi===true,takipFizigi:girdi.takipFizigi===true,yerTakibi:girdi.yerTakibi===true,kural10:girdi.kural10===true,D:D,gorusT:gorusT});
+    var plan = DT.kaleci.planla(gecis, pos.tip, !!girdi.antrenman, gauss, T,{kaleciV13:girdi.kaleciV13===true,kaleciV14:girdi.kaleciV14===true,balistik:girdi.balistikDalis===true,akilliFrikik:girdi.akilliFrikik===true,seviye:girdi.seviye,hedefX:gecis.x,decision:rng(),penaltiTahmin:girdi.penaltiTahmin===true,preDecision:girdi.penaltiTahmin?mulberry32((girdi.seed|0)^0x50394B31)():undefined,preExtent:(girdi.kural10===true&&girdi.penaltiTahmin)?mulberry32((girdi.seed|0)^0x7A3C15E9)():undefined,quality:quality,speed:flight.speed,yol:ornekler,sabitKol:girdi.sabitKol===true,enerjiFizigi:girdi.enerjiFizigi===true,takipFizigi:girdi.takipFizigi===true,yerTakibi:girdi.yerTakibi===true,kural10:girdi.kural10===true,D:D,gorusT:gorusT,dur:durK,panenka:flight.panenka===true,alisma:girdi.alisma});
     plan.D=D;var bolge = A.kale.direk / 2 + R;
     var kose = false;
     var direkYeri = null;
@@ -236,7 +237,7 @@
     var yol = ornekler.slice(0, olayIndex + 1).concat(sonrasi);
 
     return {
-      ...(girdi.golGeometrisi?{fileT:fileT}:{}),...(flight.juninho?{juninho:true,sapma:flight.sapma||0}:{}),energy:flight.energy,quality: quality, speed: flight.speed, spin: flight.spin, spinRps: flight.spinRps,
+      ...(girdi.golGeometrisi?{fileT:fileT}:{}),...(flight.panenka?{panenka:true}:{}),...(flight.juninho?{juninho:true,sapma:flight.sapma||0}:{}),energy:flight.energy,quality: quality, speed: flight.speed, spin: flight.spin, spinRps: flight.spinRps,
       cizgiyiGecti:flight.reached,ucusYol: ornekler, contact: {x:cx,y:cy}, tuttu: tuttu,
       sonuc: sonuc,                 // gol | kurtaris | direk_gol | direk_disari | baraj | aut
       yol: yol, olayT: e.t, ucusT: T,

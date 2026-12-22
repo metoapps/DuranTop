@@ -466,3 +466,13 @@ html,body {width:100%;min-height:100%;}canvas#sahne {height:100dvh;}
 .fifa-tik.hazir { opacity:.72; border-color:rgba(255,255,255,.12); }
 .fifa-tik.hazir span { color:#ffd25a; }
 @media (orientation:landscape) and (max-height:600px) { .fifa-tik { top:52%; width:min(58vh, 250px); } .fifa-tik span { bottom:-30px; font-size:14px; } }
+
+/* Duraklamalı koşu (antrenman penaltısı) */
+.dur-kose { position:absolute; left:0; right:0; bottom:max(18px, env(safe-area-inset-bottom)); z-index:27; padding:0 12px; text-align:center; }
+.dur-kose[hidden], .dur-sec[hidden] { display:none !important; }
+.dur-kose p { margin:0 0 8px; font-size:18px; font-weight:800; color:#fff; text-shadow:0 2px 5px #000, 0 0 8px #000; }
+.dur-kose div { display:flex; gap:8px; }
+.dur-kose button { flex:1; min-height:84px; border-radius:16px; border:2px solid rgba(255,255,255,.55); background:rgba(0,0,0,.62); color:#fff; font-size:22px; font-weight:800; touch-action:none; }
+.dur-kose button:active { background:#e0a020; color:#111; }
+.temas-panel .dur-sec { font-size:14px; min-height:44px; padding:8px; background:rgba(255,255,255,.10); color:#fff; border:1px solid rgba(255,255,255,.35); }
+.temas-panel .dur-sec.secili { background:#46aaff; color:#07131f; border-color:#46aaff; }

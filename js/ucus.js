@@ -153,10 +153,22 @@ function fixedDirection(pos,aim,speed,tracked){
  }
  var answer=vector(best.p);if(energyAimCache.size>=128)energyAimCache.clear();energyAimCache.set(key,answer);return answer.slice();
 }
+/* PANENKA (yalnız antrenman penaltısı, k10.panenka): topun en altına yumuşak dokunuş. Güç uçuş süresini seçer (%30 → 1,30 sn, %62 → 1,00 sn); top nişanın üstünden kavisle iner.
+ * Zamanlama hatası çıkış açısını ve hızını bozar: erken = kısa ve alçak, geç = uzun ve yüksek. Güç sınırı aşılırsa bu yol kullanılmaz, alt temasın normal fiziği topu yukarı kaçırır. */
+var PN={merkezY:-.72,yaricap:.17,maxGuc:.62,yan:.8};   // yan: Panenka ortaya vurulur, en çok 0,8 m yana
+function panenkaMu(contact,guc){return !!contact&&Math.hypot(contact.x||0,(contact.y||0)-PN.merkezY)<=PN.yaricap&&(guc===undefined||guc<=PN.maxGuc+1e-9);}
+function panenkaLaunch(pos,aim,contact,hata,quality,noise,power,secenek){
+ var R=A.kale.topYaricap,m=A.aerodinamik.kutle,T=1.30-.30*(power-.3)/(PN.maxGuc-.3),hy=Math.max(.7,Math.min(2.1,aim.y)),ax=Math.max(-PN.yan,Math.min(PN.yan,aim.x)),end={bx:pos.bx,D:pos.D+R,tip:pos.tip},g=A.yercekimi,v=[(ax-pos.bx)/T,(hy-R)/T+.5*g*T,(pos.D+R)/T],w=[-22,0,0];   // geri dönüş: ≈3,5 tur/sn
+ for(var i=0;i<8;i++){var f=integrate(end,v,w,{zemin:false,dt:1/60});if(!f.reached)break;var dx=ax-f.son.x,dy=hy-f.son.y,dT=f.T-T;v[0]+=dx/T;v[1]+=dy/T;v[2]+=v[2]*dT/T*.8;}
+ var h=Math.hypot(v[0],v[2]),sp=Math.hypot(v[0],v[1],v[2])*(1+hata*.30+(1-quality)*.02*noise()),yaw=Math.atan2(v[0],v[2])+hata*.10+(1-quality)*.012*noise(),pt=Math.atan2(v[1],h)+hata*.22;
+ v=[sp*Math.cos(pt)*Math.sin(yaw),sp*Math.sin(pt),sp*Math.cos(pt)*Math.cos(yaw)];
+ var flight=integrate(end,v,w,secenek);flight.panenka=true;flight.initialVelocity=v;flight.spin=w;flight.spinRps=22/(2*Math.PI);flight.speed=sp;flight.contact={x:contact.x||0,y:contact.y||0};
+ flight.energy={available:.5*m*sp*sp,translation:.5*m*sp*sp,rotation:0,nominalSpeed:sp};return flight;}
 function energyLaunchIc(pos,aim,contact,hata,quality,noise,guc,tracked,k10,falsoDenge,ruzgarKupa){
  var power=typeof guc==='number'?Math.max(.3,Math.min(1,guc)):1;
  /* Kural 10 (k10, şimdilik yalnız antrenman/hedef): sert vuruş gerçekten hızlı (her iki vuruşta %100 = 36 m/sn ≈130 km/sa, %30'da 9 m/sn);
   * temas yüksekliği atış açısını belirler (alt: yükselir, orta: nişan yüksekliği, üst: yerden); yeşilden çok uzak + sert vuruş: top savrulur. */
+ if(k10&&k10.panenka&&pos.tip==='penalti'&&panenkaMu(contact,power))return panenkaLaunch(pos,aim,contact,hata,quality,noise,power,{groundSpin:true,rulo:A.aerodinamik.ruloK10,ruloV:A.aerodinamik.ruloVK10,minVaris:A.aerodinamik.minVarisK10,ruzgar:k10.ruzgar});
  var x=contact.x||0,y=contact.y||0,r=Math.hypot(x,y);if(r>.85){x*=.85/r;y*=.85/r;r=.85;}
  var temasX=x,temasY=y,jn=!!(k10&&k10.juninho&&juninhoMu(contact,power));if(jn){x=0;y=0;r=0;}   // Juninho: kısa ve sert temas; top dönmeden, nişan yüksekliğine çıkar
  var R=A.kale.topYaricap,m=A.aerodinamik.kutle,inertia=(2/3)*m*R*R;
@@ -194,5 +206,5 @@ function postImpact(v,w,n){var R=A.kale.topYaricap,m=A.aerodinamik.kutle,I=2*m*R
  var amount=Math.min(sn/(1/m+R*R/I),mu*jn),jt=slip.map(x=>-x*amount/Math.max(sn,1e-12));
  return{velocity:v.map((x,i)=>x+(jn*n[i]+jt[i])/m),spin:cross(arm,jt).map((x,i)=>w[i]+x/I)};
 }
-DT.ucus={juninhoMu:juninhoMu,JUNINHO:JN,postImpact:postImpact,groundImpulse:groundImpulse,energyLaunch:energyLaunch,fixedDirection:fixedDirection,hedefliLaunch:hedefliLaunch,acceleration:acceleration,integrate:integrate,launch:launch,temizHiz:temizHiz};
+DT.ucus={panenkaMu:panenkaMu,PANENKA:PN,juninhoMu:juninhoMu,JUNINHO:JN,postImpact:postImpact,groundImpulse:groundImpulse,energyLaunch:energyLaunch,fixedDirection:fixedDirection,hedefliLaunch:hedefliLaunch,acceleration:acceleration,integrate:integrate,launch:launch,temizHiz:temizHiz};
 })(typeof globalThis!=='undefined'?globalThis:window);

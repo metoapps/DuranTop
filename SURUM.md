@@ -45,3 +45,4 @@ Ayrıntı için `DEGISIKLIK-<sürüm>.md` dosyalarına bak. Sıra: eskiden yeniy
 | 20261222i | Fero'nun gerçek kayıttan tezahüratı: açılışta "Fero!", golden sonra şarkı, sözleri panoda (yalnız ses ve görsel) |
 | 20261222j | Juninho vuruşu (yalpalayan top) ve hedef sesleri; yalnız antrenman ve hedef ağı, kupa aynı |
 | 20261222k | Gerçekçi baraj (altı farklı oyuncu); antrenmanda baraj kalecinin görüşünü kapatır; "Juninho vur" düğmesi; kupa kuralları aynı |
+| 20261222l | Panenka ve duraklamalı koşu; yalnız antrenman penaltısı, kupa aynı |
