@@ -1,8 +1,8 @@
 /* SONUÇ EKRANI (yalnız görsel): gol sevinci ve kaçırma tepkisi, sahadaki gerçekçi 3B bedenle ve oyuncunun kendi yüzüyle (assets/yuz, hafif büyük kafa).
  * Kişisel sevinç (imza): Latte buzlu lattesini pipetle içip kaldırır, Lort (otelci) resepsiyon zilini çalıp 28 numaralı odanın anahtarını uzatır, Josh bebeğini sallar, Fero (insan kaynakları) golün özgeçmişine "İŞE ALINDI" damgası vurup Belçika bayrağı açar, Meto kartal olur. Ortaklar: zıplayıp yumruk, uçan tekme (Mixamo paketi), alkış; breakdance yalnız Meto'da.
  * Yüz ya da beden paketi hazır değilse eski resimler çizilir. */
-(function(root){'use strict';var D=root.DT,SURUM='20261222f',yuzler={};
-var KAFA={meto:[[0.746,0.539,0.63],[0.774,0.565,0.682]],lort:[[0.715,0.543,0.657],[0.716,0.555,0.707]],fero:[[0.769,0.42,0.558],[0.798,0.445,0.574]],latte:[[0.751,0.559,0.675],[0.743,0.582,0.704]],josh:[[0.729,0.557,0.647],[0.738,0.57,0.655]]};   // [mutlu, üzgün]: kafanın en/boy oranı, göz bandının altı, burun dibi (yüksekliğe oranla)
+(function(root){'use strict';var D=root.DT,SURUM='20261222g',yuzler={};
+var KAFA={meto:[[0.733,0.511,0.635],[0.76,0.546,0.677]],lort:[[0.714,0.534,0.661],[0.72,0.553,0.711]],fero:[[0.764,0.418,0.56],[0.809,0.432,0.578]],latte:[[0.743,0.537,0.673],[0.736,0.56,0.698]],josh:[[0.738,0.537,0.646],[0.746,0.545,0.653]]};   // [mutlu, üzgün]: kafanın en/boy oranı, göz bandının altı, burun dibi (yüksekliğe oranla)
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}function s01(a,b,t){t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t);}function mix(a,b,u){return a+(b-a)*u;}function mixV(a,b,u){return[mix(a[0],b[0],u),mix(a[1],b[1],u),mix(a[2],b[2],u)];}
 function yukle(id){['mutlu','uzgun'].forEach(function(m){var k=id+'-'+m;if(yuzler[k]||!root.Image)return;var im=new root.Image();yuzler[k]={im:im,ok:false};im.onload=function(){yuzler[k].ok=true;};im.src='assets/yuz/'+k+'.webp?v='+SURUM;});}
 /* ---------- kafa ağı: ön yüz (kabartma) + ense; ikisi de Head kemiğine bağlı ---------- */

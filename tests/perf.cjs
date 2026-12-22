@@ -26,7 +26,7 @@ function dunya(ek){const depo={};const root=Object.assign({DT:{},localStorage:{g
 {const {P}=dunya({location:{search:'?kalite=2'}});P.baslat();assert.equal(P.kalite(),2);for(let i=0;i<3000;i++)P.kare(10,'nisan');assert.equal(P.kalite(),2,'sabit kademe değişmez');P.sabitle('auto');for(let i=0;i<3000;i++)P.kare(10,'nisan');}
 {const {P}=dunya();P.sabitle(7);assert.equal(P.kalite(),2,'sınırlandı');P.sabitle(-4);assert.equal(P.kalite(),0);}
 // 6) Gizli gösterge: puana 5 kez dokunma (3 sn içinde) açar/kapatır; ?perf=1 ve kayıt
-{const {P,depo}=dunya();assert.equal(P.aktif(),false);for(let i=0;i<4;i++)assert.equal(P.dokun(1000+i*500),false);assert.equal(P.dokun(3000),true);P.goster(true);assert.equal(P.aktif(),true);assert.equal(depo.dt_perf,'1','açık kalır');
+{const {P,depo}=dunya();assert.equal(P.aktif(),false);for(let i=0;i<4;i++)assert.equal(P.dokun(1000+i*500),false);assert.equal(P.dokun(3000),true);P.goster(true);assert.equal(P.aktif(),true);assert.notEqual(depo.dt_perf,'1','kalıcı değil: sonraki açılışta kendiliğinden görünmez');
  const a=dunya();for(let i=0;i<4;i++)a.P.dokun(i*2000);assert.equal(a.P.aktif(),false,'dokunmalar 3 sn içinde değilse açılmaz');
  const b=dunya({location:{search:'?perf=1'}});b.P.baslat();assert.equal(b.P.aktif(),true,'?perf=1');}
 // 7) Rapor kaydedilir ve DOM yokken hata vermez

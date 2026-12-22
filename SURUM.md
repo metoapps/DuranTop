@@ -40,3 +40,4 @@ Ayrıntı için `DEGISIKLIK-<sürüm>.md` dosyalarına bak. Sıra: eskiden yeniy
 | 20261222d | Sevinç ve üzülme ekranı: gerçekçi beden + oyuncunun kendi yüzü, kişisel sevinçler (yalnız görsel) |
 | 20261222e | Kişiye özel sevinçler (Fero İK, Lort resepsiyon, buzlu latte), kavrayan eller, kafa–beden düzeltmeleri (yalnız görsel) |
 | 20261222f | Canlı yüzler: ağız açılıp kapanır, gözler kırpılır, ifade ana göre değişir (yalnız görsel) |
+| 20261222g | Yüzler dik ve çeneler tam, boyun çizgisi giderildi; hız göstergesi kalıcı değil (yalnız görsel) |

@@ -67,8 +67,8 @@ function boya(id,mesh,kaynak,portre){   // portre: Meto'nun kafası, saçı ve g
  for(var i=0;i<durum.sinif.length;i++){var s=durum.sinif[i],r=renk[s],p=i*15;if(s===2&&Math.abs(a[p])>72)r=renk[7];   // kol ağzı şeridi
   if(r){a[p+8]=r[0];a[p+9]=r[1];a[p+10]=r[2];}
   if(s===8){a[p]=0;a[p+1]=320;a[p+2]=6;}   // Meto'nun formasındaki kabartma yazı: herkeste gizli (sırt yazısı ayrıca basılır)
-  if(portre&&a[p+1]>366&&a[p+1]<=400&&Math.abs(a[p])<26&&s===1){var kb=1+.34*clamp((a[p+1]-372)/16,0,1);a[p]*=kb;a[p+2]=8+(a[p+2]-8)*kb;}   // boyun: büyük kafaya göre kalın
-  if(portre&&(s===6||s===10||s===11||(s===0&&a[p+1]>386)||(s===1&&a[p+1]>399&&Math.abs(a[p])<30))){a[p]=0;a[p+1]=400;a[p+2]=6;}
+  if(portre&&a[p+1]>366&&a[p+1]<=400&&Math.abs(a[p])<26&&s===1){if(i>9000&&a[p+1]<382)a[p+1]-=.9;var kb=1+.24*clamp((a[p+1]-380)/10,0,1);a[p]*=kb;a[p+2]=8+(a[p+2]-8)*kb;}   // boyun: büyük kafaya göre kalın (yakadan sonra); iki deri parçasının arasındaki kıl payı aralık kapanır
+  if(portre&&(s===6||s===10||s===11||(s===0&&a[p+1]>380)||(s===1&&a[p+1]>399&&Math.abs(a[p])<30))){a[p]=0;a[p+1]=400;a[p+2]=6;}
   if(K.kel&&(s===10||s===11)){a[p]=0;a[p+1]=415;a[p+2]=8;}}
  return a;}
 function sirt(id,tuval){var K=KIT[id]||KIT.meto,c=tuval(256,256),g=c.getContext('2d'),kisi=(D.KARAKTER||[]).filter(function(k){return k.id===id;})[0]||{};
