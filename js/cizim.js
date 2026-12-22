@@ -277,7 +277,7 @@
         kisiler.push({px:sx+(crowd()-.5)*3,py:sy+(crowd()-.5)*3,ten:Math.floor(crowd()*4),fa:Math.floor(crowd()*8),kol:crowd()<.4});
       }
       g.strokeStyle='rgba(177,184,194,.23)';g.lineWidth=1;g.beginPath();g.moveTo(0,sy+10*scale);g.lineTo(W,sy+10*scale);g.stroke();
-      kalabalik.satirlar.push(kalabalikSerit(kisiler,sy,scale));
+      if(DT.taraftar)kalabalik.satirlar.push({sy:sy,sc:scale});else kalabalik.satirlar.push(kalabalikSerit(kisiler,sy,scale));   // oyuncuya özel tribün varsa seyirciyi o çizer (js/taraftar.js)
     }
     g.fillStyle='#a4a6a3';g.fillRect(0,standBottom-4,W,2);
 
@@ -786,11 +786,26 @@
    * Yavaş telefonlarda en pahalı üç parça (kalabalık, bayrak bezi, atmosfer) kare süresinin ~%30'uydu. */
   var TRIBUN_KARE = 2, TRIBUN_EN_GEC = 100, tribunTuval = null, tribunBaglam = null, tribunAnahtar = '', tribunT = -1e9, tribunKare = 0;   // her 2. karede, en geç 100 ms'de bir
   function tribunDogrudan(g, d, supporter, saniye) {
+    if (DT.taraftar && kalabalik) { ozelTribun(g, d, supporter, saniye); return; }
     kalabalikCiz(g, saniye, d.heyecan || 0, d.alay === undefined ? -1 : d.alay, d.alayTur);
     var kalite = DT.perf ? DT.perf.kalite() : 0;
     if (DT.tribun && DT.tribun.atmosfer) DT.tribun.atmosfer(g, { W: W, ust: 35, alt: izdus(0, A.kale.yukseklik, pos.D).y + 14, time: saniye, makeCanvas: yerelCanvas, kalite: kalite, ruzgar: d.ruzgar || null });
     if (supporter && DT.tribun && !(kalite >= 2)) { DT.tribun.draw(g, { kalite: kalite, id: supporter, D: pos.D, time: saniye, project: izdus, makeCanvas: yerelCanvas, image: gorseller['_menu_' + supporter + '_bekle'] || sprite(supporter, 'bekle') }); }
     else if (supporter) pankartCiz(g, supporter);
+  }
+  /* Oyuncuya özel tribün: seyirci (renkler, atkı, karton yazı), amblemli bayraklar, pankart ve tezahürat panosu. */
+  function ozelTribun(g, d, supporter, saniye) {
+    var kalite = DT.perf ? DT.perf.kalite() : 0, durgun = A.hareket === false, K = kalabalik, alay = d.alay === undefined ? -1 : d.alay, t = durgun ? 0 : saniye, alt = izdus(0, A.kale.yukseklik, pos.D).y + 14;
+    var r = DT.taraftar.ciz(g, { W: W, dpr: dpr, alt: K.alt, satir: K.satirlar, id: supporter, sahne: kamSurum, t: t, heyecan: d.heyecan || 0, alay: alay, tur: d.alayTur, kalite: kalite, durgun: durgun, mk: yerelCanvas });
+    if (r.iner < 0.98) {
+      g.save(); g.beginPath(); g.rect(0, 0, W, alt + 12); g.clip(); g.globalAlpha = 1 - r.iner; g.translate(0, r.iner * 26);
+      var p0 = izdus(-4.6, 3.1, pos.D + 10.5), p1 = izdus(4.6, 3.1, pos.D + 10.5), engel = supporter && kalite < 2 && p0 && p1 ? { x0: Math.min(p0.x, p1.x), x1: Math.max(p0.x, p1.x), alt: Math.max(p0.y, p1.y) } : null;
+      if (supporter && DT.tribun && kalite < 2) DT.tribun.draw(g, { kalite: kalite, id: supporter, D: pos.D, time: t, project: izdus, makeCanvas: yerelCanvas, image: gorseller['_menu_' + supporter + '_bekle'] || sprite(supporter, 'bekle') });
+      else if (supporter) pankartCiz(g, supporter);
+      if (supporter) DT.taraftar.bayraklar(g, { W: W, ust: 35, alt: alt - 14, id: supporter, t: t, ruzgar: d.ruzgar || null, kalite: kalite, durgun: durgun, mk: yerelCanvas, engel: engel });
+      g.restore();
+    }
+    DT.taraftar.pano(g, { W: W, alt: alt - 3, id: supporter, t: t, ts: r.ts, alay: alay, tur: d.alayTur, mk: yerelCanvas, dpr: dpr, durgun: durgun });
   }
   /* Katmanın alt sınırı (px): kalabalığın altı ve atmosferin altı + pay. Ölçüm: 320×568, 390×844, 844×390, 1366×768 ekranlarda 10 pozisyon × 5 destekçi içinde
    * en alttaki dolu piksel ekranın %15-31'inde; tests/tribun-katman.cjs bu sınırı doğrular. */

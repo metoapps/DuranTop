@@ -41,3 +41,4 @@ Ayrıntı için `DEGISIKLIK-<sürüm>.md` dosyalarına bak. Sıra: eskiden yeniy
 | 20261222e | Kişiye özel sevinçler (Fero İK, Lort resepsiyon, buzlu latte), kavrayan eller, kafa–beden düzeltmeleri (yalnız görsel) |
 | 20261222f | Canlı yüzler: ağız açılıp kapanır, gözler kırpılır, ifade ana göre değişir (yalnız görsel) |
 | 20261222g | Yüzler dik ve çeneler tam, boyun çizgisi giderildi; hız göstergesi kalıcı değil (yalnız görsel) |
+| 20261222h | Oyuncuya özel tribün: renkli seyirci, amblemli bayraklar, kartonla ad, tezahürat panosu (yalnız görsel) |
