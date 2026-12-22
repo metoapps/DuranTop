@@ -17,7 +17,16 @@ function oku(yol,t){
  * Duraklama: kaleci belli olasılıkla kanar (bir yana kayar, erken yatar). Kanmazsa ayakta bekler, topu görünce atlar. Karar vuruştan ve nişandan bağımsız tohumdan gelir. */
 var DUR={kanma:.65,azalma:.13,enAz:.15,okuma:.60},PAN={merkez:.22,artis:.22,enCok:.88};
 function durKarar(r,n){var a=r(),b=r(),c=r();return{kandi:a<Math.max(DUR.enAz,DUR.kanma-DUR.azalma*n),yon:b<.5?-1:1,okur:c<DUR.okuma};}
+/* Kaleci sensin modu: dalışı oyuncu seçer. h={x,y,t}: dokunulan nokta ve an (vuruşa göre sn); {yok:true}: henüz atlamadı, ortada bekler. */
+function insanPlan(h){var K=A.kaleci,var_=!h.yok,hx=var_?clamp(h.x,-3.4,3.4):0,hy=var_?clamp(h.y,.15,2.4):1,dir=Math.abs(hx)>.75?(hx<0?-1:1):0,start=var_?h.t:99,
+  x=dir?dir*Math.max(0,Math.abs(hx)-K.elMenzili):hx,Y=dir?clamp(hy-.16,.30,1.7):(hy<.6?.72:hy>1.75?1.35:1),sure=Math.max(.16,K.hareketSabit+1.5*Math.hypot(x,Y-1)/K.penaltiHiz),son=start+sure,bal=dir?dalisK10(1,Y,start,sure,.30):null;
+ function konum(t){if(t<start)return{x:0,y:1,poz:'bekle',yon:0,ilerleme:0,eylem:'bekle',eskiKol:false,low:false,high:false,block:0,landing:false,recovery:0,airborne:false};
+  var u=clamp((t-start)/sure,0,1),e=u*u*(3-2*u),y=1+(Y-1)*e,in_=false,rec=0,eg;if(bal){y=bal.y(t);in_=t>=bal.iniz;rec=in_?clamp((t-bal.iniz-.25)/1.15,0,1):0;eg=bal.egim(t);if(rec)y=.30+.70*rec;}
+  var dal=dir!==0&&t>=bal.tDal&&rec<1,hu=clamp((t-start)/.14,0,1);
+  return{x:x*e,y:y,poz:dal?'dal':'bekle',yon:dal?dir:0,ilerleme:u,egim:eg,eylem:dir?'dal':'bekle',eskiKol:false,low:hy<.6&&rec<1,high:hy>1.75&&t<son+.4,block:0,reachHeight:1+(hy-1)*hu*hu*(3-2*hu),reachBlend:hu,landing:in_&&dir!==0,recovery:rec,airborne:dal&&!in_};}
+ return{onKarar:true,insan:true,kararYon:dir,baslamaT:start,yanlisKose:false,merkezHatasi:false,eylem:dir?'dal':'bekle',tepki:start,okumaT:start,sans:false,hedefX:x,hedefY:Y,okunanX:hx,okunanY:hy,gozlemler:[],konum:konum,cizimKonum:konum};}
 function planla(target,tip,practice,noise,T,options){
+ if(options&&options.insan)return insanPlan(options.insan);
  if(options&&options.dur&&tip==='penalti')return penaltiPlan(practice,noise,options);
  if(options&&options.panenka&&tip==='penalti')return penaltiPlan(practice,noise,options);
  if(options&&options.penaltiTahmin&&tip==='penalti'){

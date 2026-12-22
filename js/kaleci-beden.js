@@ -31,7 +31,7 @@ function kur(){   // bind ölçüleri (metre)
 /* ---------- zaman çizelgesi: dalış başlangıcı ve iniş, planın kendisinden (yalnız okunur) ---------- */
 var harita=typeof WeakMap!=='undefined'?new WeakMap():null;
 function cizelge(k){var p=k.plan;if(!p||!p.konum)return null;var c=harita&&harita.get(p);if(c)return c;c={dal:null,in:null,x:0,yon:0,el:null,elSon:null};
- for(var t=-.4;t<4;t+=1/120){var q=p.konum(t),ac=q.poz!=='dal'&&(q.low||q.high||q.block>0);if(c.dal===null){if(c.el===null&&ac)c.el=t-1/120;if(c.el!==null&&c.elSon===null&&!ac&&q.poz!=="dal")c.elSon=t-1/120;}if(c.dal===null&&q.poz==='dal'){c.dal=t;c.x=p.konum(t-.02).x;c.yon=q.yon;}if(c.dal!==null&&q.landing){c.in=t;break;}}
+ for(var t=p.insan?-1.6:-.4;t<4;t+=1/120){var q=p.konum(t),ac=q.poz!=='dal'&&(q.low||q.high||q.block>0);if(c.dal===null){if(c.el===null&&ac)c.el=t-1/120;if(c.el!==null&&c.elSon===null&&!ac&&q.poz!=="dal")c.elSon=t-1/120;}if(c.dal===null&&q.poz==='dal'){c.dal=t;c.x=p.konum(t-.02).x;c.yon=q.yon;}if(c.dal!==null&&q.landing){c.in=t;break;}}
  if(harita)harita.set(p,c);return c;}
 /* ---------- hedefler ----------
  * {B boyun, Qg göğüs, Qk kalça, el:[sol,sağ], dirsek:[..] (ipucu yönleri), ayak:[..] bilek yeri, diz:[..] ipucu yönleri, taban:[0..1] ayak yere düz} ; 0 = x− tarafı, 1 = x+ tarafı */

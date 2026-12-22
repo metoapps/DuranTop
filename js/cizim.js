@@ -905,6 +905,9 @@
     liste.sort(function (a, b) { return b.z - a.z; });
     liste.forEach(function (o) { o.ciz(); });
 
+    // Kaleci sensin: önceki vuruşların izleri ve dokunulan nokta
+    (d.kalIz || []).forEach(function (q, i) { var w = izdus(q.x, q.y, D); if (!w) return; var rr = Math.max(7, w.olcek * .17); g.save(); g.globalAlpha = .85; g.fillStyle = q.k ? 'rgba(46,190,100,.85)' : 'rgba(225,60,60,.85)'; g.beginPath(); g.arc(w.x, w.y, rr, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#fff'; g.font = 'bold ' + Math.round(rr * 1.35) + 'px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 1), w.x, w.y + .5); g.restore(); });
+    if (d.kalDokun) { var kw = izdus(d.kalDokun.x, d.kalDokun.y, D); if (kw) { g.save(); g.strokeStyle = '#ffd25a'; g.lineWidth = 3; g.beginPath(); g.arc(kw.x, kw.y, Math.max(12, kw.olcek * .34), 0, Math.PI * 2); g.stroke(); g.restore(); } }
     // oyuncu ve nişan her zaman en önde
     var topEkran = izdus(pos.bx, A.kale.topYaricap, 0);
     if(actorBall)golgeTop(g,d.top.x,d.top.z);

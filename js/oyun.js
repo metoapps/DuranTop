@@ -17,9 +17,24 @@
   function oyunMetni(idx){var hak=kupaHak();if(!idx)return 'henüz oynamadı';if(idx>=hak*VURUS_SAYISI)return hak>1?hak+'/'+hak+' oyun bitti':'tamamladı';return (hak>1?'Oyun '+(Math.floor(idx/VURUS_SAYISI)+1)+'/'+hak+' · ':'')+(idx%VURUS_SAYISI)+'/'+VURUS_SAYISI+' vuruş';}
   // Hedef ağı modu kendi pozisyonlarını kullanır (js/hedef.js); kupa ve antrenman eski 10 pozisyon.
   /* Modlar: resmi (kupa), antrenman, hedef ağı, GÜNLÜK (3 sabit vuruş) ve HAYATTA KAL (ilk kaçırışa kadar sonsuz). */
-  function pozlar(){if(d.mod==='gunluk'&&d.gunPoz)return d.gunPoz;if(DT.hedef&&d.mod==='hedef')return DT.hedef.pozisyonlar;if(DT.hedef&&d.mod==='antrenman')return DT.hedef.antrenmanTuru;return A.pozisyonlar;}
+  function pozlar(){if(d.mod==='kaleci')return A.pozisyonlar.filter(function(p){return p.tip==='penalti';}).slice(0,DT.kalecimod.SAYI);if(d.mod==='gunluk'&&d.gunPoz)return d.gunPoz;if(DT.hedef&&d.mod==='hedef')return DT.hedef.pozisyonlar;if(DT.hedef&&d.mod==='antrenman')return DT.hedef.antrenmanTuru;return A.pozisyonlar;}
   function turSayisi(){return d.mod==='hayat'?1e9:pozlar().length;}
   function yeniModMu(){return d.mod==='gunluk'||d.mod==='hayat';}
+  /* KALECİ SENSİN (js/kalecimod.js): d.karakter şutu atan arkadaştır; oyuncu kalede dokunduğu yere atlar. */
+  function kaleciMod(){return d.mod==='kaleci';}
+  function kalHazirla(){d.kal={atis:DT.kalecimod.atis(d.kalTur,d.idx,d.kalErken||0),dalis:null};d.altin=null;$('ipucu').hidden=true;if($('kalPanel'))$('kalPanel').hidden=false;
+    if($('kalNot'))$('kalNot').textContent=d.idx?'Çizgideki izler önceki vuruşları gösterir. '+(d.kalErkenSon?'Erken yattın, seni gördü.':'Sevdiği köşeyi çözebildin mi?'):'Top ayağından çıkarken kalede atlayacağın yere dokun. Erken yatarsan köşe değiştirir.';}
+  function kalBasla(){if(!kaleciMod()||d.faz!=='nisan'||!d.kal||!DT.cizim.hazir())return;if($('kalPanel'))$('kalPanel').hidden=true;vurusUygula(DT.kalecimod.girdi(d.pos,d.kal.atis,null,d.seed,ruzgarDizi()),null);}
+  function kalDal(e){var an=d.an;if(!kaleciMod()||d.faz!=='vurus'||!an||d.kal.dalis)return;var t=(simdi()-an.t0)/1000-an.on;if(t>0&&an.simT!==undefined)t=an.simT;if(t>=an.olayT)return;
+    var q=ekranNoktasi(e),k=DT.cizim.ekranToKale(q.x,q.y);if(!k)return;d.kal.dalis={x:Math.max(-3.4,Math.min(3.4,k.x)),y:Math.max(.2,Math.min(2.3,k.y)),t:t};
+    if(d.seriDurum)d.seriDurum.seri=an.seriOnce;var t0=an.t0,so=an.seriOnce,vu=an.vurdu;vurusUygula(DT.kalecimod.girdi(d.pos,d.kal.atis,d.kal.dalis,d.seed,ruzgarDizi()),null);d.an.t0=t0;d.an.seriOnce=so;d.an.vurdu=vu;titret(12);}
+  function kalPuan(r){var k=r.sonuc==='kurtaris';return{puan:k?100:0,taban:k?100:0,zaman:0,zor:0,gol:k};}
+  function kalNeden(r){var D=d.kal.dalis,g=gecerliSonuc.girdi,t=D?Math.round(Math.abs(D.t)*100)/100:0,zm=D?t<.04?'Tam vuruş anında atladın. ':(D.t<0?'Vuruştan '+String(t).replace('.',',')+' sn önce atladın. ':'Vuruştan '+String(t).replace('.',',')+' sn sonra atladın. '):'';
+    if(!D)return r.sonuc==='kurtaris'?'Üstüne vurdu, yerinden kıpırdamadın bile.':golMu(r)?'Atlamadın. Kalede bir noktaya dokun.':'Kendi kaçırdı.';
+    if(r.sonuc==='kurtaris')return zm+(D.t>.12?'Topu okuyup yetiştin.':'Köşeyi bildin.');if(!golMu(r))return'Kendi kaçırdı.';
+    if(g.degisti)return zm+'Seni gördü ve köşe değiştirdi.';var gx=r.gecis?r.gecis.x:0;if(r.panenka)return zm+'Panenka! Yerinde kalsan kucağındaydı.';
+    if(D.t<DT.kalecimod.ERKEN&&(gx>.9?1:gx<-.9?-1:0)===(D.x>.75?1:D.x<-.75?-1:0))return zm+'Taraf doğruydu ama top gelene kadar yere yatmıştın.';
+    if((gx>.9?1:gx<-.9?-1:0)!==(D.x>.75?1:D.x<-.75?-1:0))return zm+'Ters tarafa gittin.';return zm+(D.t>.12?'Doğru köşe ama geç kaldın.':'Doğru taraf, top elinin '+((r.gecis?r.gecis.y:1)>D.y?'üstünden':'altından')+' geçti.');}
   /* Juninho vuruşu ve hedef sesleri: kupa, günlük ve hayatta kal değişmez. */
   function juninhoAcik(){return d.mod==='antrenman'||d.mod==='hedef';}
   /* Panenka ve duraklamalı koşu: yalnız antrenman penaltısı. */
@@ -79,6 +94,7 @@
     if (!DT.modlar) return;
     var g = DT.modlar.gunNo(), du = DT.modlar.gunlukDurum(g), gd = $('gunlukDurum'), hd = $('hayatDurum'), hy = DT.modlar.hayatDurum();
     if (gd) gd.textContent = '#' + DT.modlar.gunSira(g) + ' · ' + (du.oynadi ? 'bugün ' + du.puan + ' puan' + (du.seri >= 2 ? ' · 🔥 ' + du.seri + ' gün' : '') : 'bugünkü ilk deneme sayılır' + (du.seri >= 1 ? ' · 🔥 ' + du.seri + ' gün seri' : ''));
+    var kd = $('kaleciDurum'); if (kd && DT.kalecimod) { var kr = DT.kalecimod.rekor(); kd.textContent = kr ? 'rekor ' + kr + '/5 kurtarış' : '5 penaltı · kaçını kurtarırsın?'; }
     if (hd) hd.textContent = hy.rekor ? 'rekor ' + hy.rekor + ' gol' : 'ilk kaçırışa kadar vur';
   }
   function menuGoster() {
@@ -131,7 +147,7 @@
     ekranGoster('secim');
     $('secimNot').textContent = mod === 'resmi'
       ? 'Canlı kupa: karakterini seç. Skorun otomatik kaydedilir.'
-      : mod === 'hayat' ? 'Hayatta kal: ilk kaçırışa kadar vur. Her golle rüzgâr ve kaleci sertleşir.' : mod === 'gunluk' ? 'Günün meydan okuması: herkese aynı 3 vuruş, aynı rüzgâr. İlk deneme kayda geçer.' : 'Antrenman: skora yazılmaz, kaleci daha yavaş.';
+      : mod === 'kaleci' ? 'Kaleci sensin: penaltıları kim atsın?' : mod === 'hayat' ? 'Hayatta kal: ilk kaçırışa kadar vur. Her golle rüzgâr ve kaleci sertleşir.' : mod === 'gunluk' ? 'Günün meydan okuması: herkese aynı 3 vuruş, aynı rüzgâr. İlk deneme kayda geçer.' : 'Antrenman: skora yazılmaz, kaleci daha yavaş.';
     var iz = $('secimIzgara'); iz.innerHTML = '';
     DT.KARAKTER.forEach(function (k) {
       var b = doc.createElement('button'); b.type = 'button'; b.className = 'secim-kart';
@@ -150,7 +166,7 @@
     d.turEnSert = 0; d.turRozetler = []; d.turRekor = false;
     d.hayatBitti = false; d.hayatGol = 0; d.hayatSeed = (Math.random() * 2147483647) | 0; d.gun = DT.modlar ? DT.modlar.gunNo() : 0;
     if (mod === 'gunluk' && DT.modlar && DT.hedef) d.gunPoz = DT.modlar.gunPozisyonlar(d.gun, A.pozisyonlar, DT.hedef.pozisyonlar);
-    var me=DT.live&&DT.live.identity&&DT.live.identity();if(mod!=='antrenman' && (!me||me.player!==karakter)){root.alert('Bu oyuncu sana ait değil.');return;}
+    var me=DT.live&&DT.live.identity&&DT.live.identity();if(mod!=='antrenman' && mod!=='kaleci' && (!me||me.player!==karakter)){root.alert('Bu oyuncu sana ait değil.');return;}
     if (!DT.cizim.hazir() || turYukleniyor) return;
     if (DT.cizim.karakterHazir && !DT.cizim.karakterHazir(karakter)) {
       turYukleniyor=true;
@@ -192,7 +208,7 @@
     d.ruzgar = d.mod === 'resmi' ? kupaRuzgar() : (A.ruzgar && A.ruzgar.acik !== false && DT.ruzgar) ? DT.ruzgar.uret(d.seed ^ 0x9e37) : null;
     if (d.ruzgar && d.mod === 'hayat') d.ruzgar = DT.ruzgar.olcekle(d.ruzgar, DT.modlar.hayatZorluk(d.hayatGol).ruzgarOlcek);   // hayatta kal: rüzgâr zorlaşır
     d.altin = (d.mod !== 'resmi' && d.pos.tip !== 'hedef' && DT.bonus) ? DT.bonus.altinUret(d.seed ^ 0x51ed) : null;   // altın bölge: yalnız antrenman penaltı/frikik
-    d.dur=false;if((d.idx||0)===0){d.panSay=0;d.durSay=0;}if($('durKose'))$('durKose').hidden=true;
+    d.dur=false;if($('kalPanel'))$('kalPanel').hidden=true;if((d.idx||0)===0){d.kalTur=(Math.random()*2147483647)|0;d.kalErken=0;d.kalErkenSon=false;d.kalIz=[];d.panSay=0;d.durSay=0;}if($('durKose'))$('durKose').hidden=true;
     d.contact = {x:0,y:0}; d.temasHazir = false;d.guc=1;d.gucHazir=false;d.durus=0;d.kamDurus=0;d.donus=0;d.donusSon=null;d.yurume=null;d.durusHazir=true;d.alayT0=null;d.konfetiT0=null;d.tekrar=null;panelKonumu();
     if(DT.tezahurat&&DT.tezahurat.koro){DT.tezahurat.koroHazirla(d.karakter);if((d.idx||0)%2===0)DT.tezahurat.koro(d.karakter,'kisa',.9);else DT.tezahurat.koroSus();}   // oyuncunun kendi tezahüratı: iki pozisyonda bir
     $('gucPanel').hidden=true;$('gucSec').value=100;$('gucNot').textContent='%100 · Tam güç';$('fifaNisan').hidden=true;$('fifaKutu').hidden=true;d.fifa={faz:null};d.nisanHiz=null;$('temasPanel').hidden = true;
@@ -201,6 +217,7 @@
     $('hudVurus').textContent = d.mod === 'hayat' ? 'Seri ' + d.hayatGol + ' · Rekor ' + Math.max(DT.modlar.hayatDurum().rekor, d.hayatGol) : d.mod === 'gunluk' ? 'Günlük #' + DT.modlar.gunSira(d.gun) + ' · ' + (d.idx + 1) + '/3' : 'Vuruş ' + (d.idx + 1) + '/' + turSayisi();
     if (d.mod === 'resmi' && kupaHak() > 1) $('hudVurus').textContent += ' · Oyun ' + ((d.oyunNo || 0) + 1) + '/' + kupaHak();
     $('hudTip').textContent = d.pos.ad + (d.mod === 'antrenman' ? ' · antrenman' : '');
+    if (kaleciMod()) $('hudTip').textContent = d.karakter.toUpperCase() + ' atıyor';
     $('hudPuan').textContent = toplam();
     $('falsoKutu').hidden = true;
     falsoSec(0);
@@ -208,13 +225,14 @@
     $('ipucu').textContent = d.pos.tip === 'hedef' ? 'Bir deliğe dokun, sürükle, bırak. Top deliğin içinden tam geçmeli.' : d.pos.tip === 'frikik'
       ? 'Barajın üstünden ya da yanından geçecek yere dokun, sürükle, bırak.'
       : 'Kaleye dokun, parmağını sürükle, bırak. Nişan kilitlenir.';
+    if (kaleciMod()) $('ipucu').hidden = true;
     if(!acik)DT.ses.cal('islik');   // hakem düdüğü: pozisyon hazır; sayfa yenilenip devam eden vuruşta çalmaz
     if (acik) {   // sayfa yenilendi: aynı vuruş kaldığı yerden devam eder
       d.seed = acik.seed; d.altin = (d.mod !== 'resmi' && d.pos.tip !== 'hedef' && DT.bonus) ? DT.bonus.altinUret(d.seed ^ 0x51ed) : null; d.ruzgar = d.mod === 'resmi' ? kupaRuzgar() : (A.ruzgar && A.ruzgar.acik !== false && DT.ruzgar) ? DT.ruzgar.uret(d.seed ^ 0x9e37) : null; d.aim = acik.aim; d.duzeltHak = acik.duzeltHak;
       d.contact = acik.contact || {x:0,y:0}; d.temasHazir = !!acik.temasHazir;d.guc=acik.guc===undefined?1:acik.guc;d.gucHazir=!!acik.gucHazir;d.durus=acik.durus||0;DT.cizim.kameraDurus(d.durus);panelKonumu();$('gucSec').value=Math.round(d.guc*100);
       falsoSec(acik.falso || 0);
       kilitle(true);
-    } else { gucVeyaNisan(); }
+    } else if (kaleciMod()) kalHazirla(); else { gucVeyaNisan(); }
     if (DT.perf) DT.perf.olay('pozisyon açılışı', simdi() - tAcilis);   // önizleme hesabı, baraj sprite üretimi, kamera: ilk karedeki takılmanın kaynağı
   }
 
@@ -253,8 +271,8 @@
   /* Tur sonu paylaşım kartı için veri */
   function kartVeri() {
     var gol = d.sonuclar.filter(function (x) { return x.gol; }).length, n = d.sonuclar.length, mod = d.mod;
-    var etiket = mod === 'gunluk' ? 'Günlük #' + DT.modlar.gunSira(d.gun) : mod === 'hayat' ? 'Hayatta kal' : mod === 'hedef' ? 'Hedef ağı' : mod === 'resmi' ? 'Juninho Kupası' : 'Antrenman';
-    var ana = mod === 'hayat' ? d.hayatGol + ' gol üst üste' : mod === 'hedef' ? gol + '/' + n + ' delik' : gol + '/' + n + ' gol';
+    var etiket = mod === 'gunluk' ? 'Günlük #' + DT.modlar.gunSira(d.gun) : mod === 'hayat' ? 'Hayatta kal' : mod === 'hedef' ? 'Hedef ağı' : mod === 'kaleci' ? 'Kaleci sensin' : mod === 'resmi' ? 'Juninho Kupası' : 'Antrenman';
+    var ana = mod === 'hayat' ? d.hayatGol + ' gol üst üste' : mod === 'hedef' ? gol + '/' + n + ' delik' : mod === 'kaleci' ? gol + '/' + n + ' kurtarış' : gol + '/' + n + ' gol';
     var tarih = ''; try { tarih = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { tarih = ''; }
     return { oyuncu: d.karakter, mod: etiket, puan: toplam(), ana: ana, vuruslar: d.sonuclar.map(function (x) { return { gol: !!x.gol }; }), enSert: d.turEnSert || 0, rozetler: d.turRozetler || [], rekor: !!d.turRekor, tarih: tarih, alt: mod === 'gunluk' ? 'Aynı 3 vuruş, aynı rüzgâr. Sen kaç yaparsın?' : mod === 'hayat' ? 'Bakalım sen kaç atarsın?' : 'Sen kaç yaparsın?' };
   }
@@ -262,7 +280,7 @@
   function seriYaz() {
     var k = $('seriKutu'); if (!k) return;
     var s = d.seriDurum ? d.seriDurum.seri : 0;
-    k.hidden = !(s >= 2 && d.mod !== 'resmi'); if (!k.hidden) k.textContent = '🔥 ×' + DT.bonus.seriCarpan(s) + ' · ' + s + ' gol';
+    k.hidden = !(s >= 2 && d.mod !== 'resmi'); if (!k.hidden) k.textContent = '🔥 ×' + DT.bonus.seriCarpan(s) + ' · ' + s + (kaleciMod() ? ' kurtarış' : ' gol');
   }
   var toastKuyruk = [], toastAcik = false;
   function rozetBildir(idler) {
@@ -365,14 +383,14 @@
     var tHesap = simdi(), r = hesap(girdi);
     if (DT.perf) DT.perf.olay('vuruş hesabı', simdi() - tHesap);
     var an0Seri=d.seriDurum?d.seriDurum.seri||0:0;
-    var p = d.pos.tip==='hedef' ? DT.hedef.puanla(r) : DT.puan.puanla(d.pos.tip, r);
+    var p = kaleciMod() ? kalPuan(r) : d.pos.tip==='hedef' ? DT.hedef.puanla(r) : DT.puan.puanla(d.pos.tip, r);
     if (!serverEntry && d.mod !== 'resmi' && DT.bonus && d.seriDurum) p = DT.bonus.uygula(p, { gol: p.gol, x: r.gecis && r.gecis.x, y: r.gecis && r.gecis.y }, d.seriDurum, d.pos.tip === 'hedef' ? null : d.altin);   // altın bölge + seri çarpanı (kupada yok)
     if(serverEntry&&(serverEntry.sonuc!==r.sonuc||serverEntry.puan!==p.puan||serverEntry.gol!==p.gol)){var mismatch=new Error('Sonuç hesabının sürümü uyuşmuyor. Vuruşun kaydedildi; oyunu güncelle.');mismatch.code='CLIENT_VERSION';throw mismatch;}
     var giris = { yesil:r.bandaGirdi, quality: r.quality, speed: r.speed, ad: d.pos.ad, sonuc: r.sonuc, puan: p.puan, zaman: p.zaman, zor: p.zor, taban: p.taban, gol: p.gol };
     if (p.altin) giris.altin = p.altin; if (p.seriEk) giris.seriEk = p.seriEk;
     if(serverEntry)giris=serverEntry;
     gecerliSonuc = { girdi: girdi, r: r, p: p, giris: giris };
-    d.sevincVaryant=p.gol&&DT.sevinc?DT.sevinc.next(d.karakter):0;
+    d.sevincVaryant=(kaleciMod()?golMu(r):p.gol)&&DT.sevinc?DT.sevinc.next(d.karakter):0;
     d.faz = 'vurus';
     var seriOnce=d.seriDurum?an0Seri:0;
     var netPoint=r.yol.find(function(p){return p.z>=d.pos.D+1.45||(p.z>d.pos.D+.11&&Math.abs(p.x)>A.kale.genislik/2-.12);});
@@ -484,7 +502,7 @@
       if (simT > 0) {
         if (!an.vurdu) { an.vurdu = true; DT.ses.cal('vurus'); if (DT.tezahurat && DT.tezahurat.koroSus) DT.tezahurat.koroSus(.35); titret(14); if (DT.muzik) DT.muzik.kis(2.4, 0.4); }
         out.zaman=simT;var sonT = r.yol[r.yol.length - 1].t, tt = Math.min(simT, sonT);
-        if (simT < 1.6) out.hizBalon = { km: Math.round(r.speed * 3.6), t: simT };   // vuruş hızı balonu
+        if (simT < 1.6 && !kaleciMod()) out.hizBalon = { km: Math.round(r.speed * 3.6), t: simT };   // vuruş hızı balonu
         out.top = yolOrnek(r.yol, tt);out.alev=alevIzi(r,simT); out.topAci = simT * ((r.spin && (r.spin[1] - .5*r.spin[0])) || 0);
         out.kaleci = (!r.kaleci.onKarar&&(r.sonuc === 'baraj'||r.sonuc === 'kisa')) ? {x:0,y:1,poz:'bekle',yon:0,ilerleme:0} : r.kaleci.cizimKonum(simT,r.olayT);
         var se = simT - an.olayT;
@@ -522,6 +540,8 @@
     if(out.kaleci&&(d.faz==='vurus'&&d.an||d.faz==='sonuc')){var gk=d.faz==='vurus'?(now-d.an.t0)/1000:99,gs=d.faz==='vurus'?(d.an.simT===undefined?gk-d.an.on:d.an.simT):(d.tekrar?d.tekrar.sim:99);
       var gr=gecerliSonuc&&gecerliSonuc.r;   // plan ve olay anı: yalnız çizim okur (dalış başlangıcı, iniş, kurtarış anı)
       out.kaleci=Object.assign({},out.kaleci,{plan:gr&&gr.kaleci&&gr.kaleci.onKarar?gr.kaleci:null,olayT:gr?gr.olayT:undefined,gercekT:d.faz==='sonuc'&&!d.tekrar?out.zaman:gs,vurusT:gs,gesture:(d.faz==='vurus'&&gk<d.an.on-.1)?now/1000:undefined,gestureW:d.faz==='vurus'?Math.max(0,Math.min(1,(d.an.on-.1-gk)/.45)):0});}   // kaleci rutini koşu boyunca sürer, temastan hemen önce söner
+    if (kaleciMod() && d.faz === 'vurus' && d.kal.dalis && out.kaleci && out.kaleci.vurusT >= d.kal.dalis.t) { out.kaleci.gesture = undefined; out.kaleci.gestureW = 0; }   // oyuncu atladı: bekleme rutini biter
+    if (kaleciMod()) { out.kalIz = d.kalIz; out.kalDokun = d.faz === 'vurus' && d.kal ? d.kal.dalis : null; }
     out.konfeti = (d.konfetiT0 && now - d.konfetiT0 < 4500) ? { t: (now - d.konfetiT0) / 1000, tohum: d.alayTohum || 1 } : null; out.ruzgar = d.ruzgar ? [d.ruzgar.vx, d.ruzgar.vz] : null; out.altin = (d.altin && (d.faz === 'nisan' || d.faz === 'vurus')) ? d.altin : null; out.alay = d.alayT0 ? (now - d.alayT0) / 1000 : -1; out.alayTur = d.alayTur; out.alayTohum = d.alayTohum || 0; out.alayKisi = d.karakter || null;
     out.heyecan = (d.alayTur === 'gol' && d.alayT0) ? 1 : d.faz === 'sonuc' && gecerliSonuc ? (gecerliSonuc.p && gecerliSonuc.p.gol ? 1 : 0.15) : d.faz === 'vurus' ? 0.35 : 0;   // tribün: gol olunca herkes zıplar
     return out;
@@ -561,10 +581,11 @@
     var gol = p.gol;
     var kutu = $('sonuc');
     kutu.className = 'sonuc ' + (gol ? 'gol' : 'kacti');
-    $('sonucBaslik').textContent = BASLIK[r.sonuc];
+    $('sonucBaslik').textContent = kaleciMod() ? (r.sonuc === 'kurtaris' ? 'KURTARDIN!' : golMu(r) ? 'GOL YEDİN' : 'KAÇIRDI') : BASLIK[r.sonuc];
     $('sonucPuan').textContent = gol ? '+' + p.puan : '0 puan';
     var parca = [];
-    if (gol) { parca.push((d.pos.tip==='hedef' ? 'Delik ' : d.pos.tip === 'frikik' ? 'Frikik golü ' : 'Penaltı golü ') + p.taban); if (p.zaman) parca.push('zamanlama +' + p.zaman); if (p.zor) parca.push((r.sonuc === 'direk_gol' ? 'direk' : 'köşe') + ' +' + p.zor); }
+    if (kaleciMod()) { if (d.kal.dalis && d.kal.dalis.t < DT.kalecimod.ERKEN) { d.kalErken++; d.kalErkenSon = true; } else d.kalErkenSon = false; if (r.gecis || r.sonuc === 'kurtaris') { var sonNokta = r.sonuc === 'kurtaris' ? yolOrnek(r.yol, r.olayT) : r.gecis; d.kalIz.push({ x: sonNokta.x, y: sonNokta.y, k: r.sonuc === 'kurtaris' }); } if (gol) parca.push('Kurtarış ' + p.taban); }
+    else if (gol) { parca.push((d.pos.tip==='hedef' ? 'Delik ' : d.pos.tip === 'frikik' ? 'Frikik golü ' : 'Penaltı golü ') + p.taban); if (p.zaman) parca.push('zamanlama +' + p.zaman); if (p.zor) parca.push((r.sonuc === 'direk_gol' ? 'direk' : 'köşe') + ' +' + p.zor); }
     d.turEnSert = Math.max(d.turEnSert || 0, Math.round(r.speed * 3.6));
     if (DT.muzik) { if (p.altin) DT.muzik.efekt('altin'); else if (p.seri >= 2) DT.muzik.efekt('seri'); }
     if (p.altin) parca.push('altın bölge +' + p.altin); if (p.seriEk) parca.push('seri ×' + p.carpan + ' +' + p.seriEk);
@@ -574,10 +595,11 @@
     if(girdi.dur)parca.push(r.kaleci.kandi?'duraklama: kaleci kandı':'duraklama: kaleci bekledi');
     if(r.juninho)parca.push((r.sapma||0)>=.05?'Juninho vuruşu: top '+Math.round(r.sapma*100)+' cm saptı':'Juninho vuruşu tutmadı: top yerden gitti');
     $('sonucDetay').textContent = parca.join(' · ');
-    $('sonucNeden').textContent = neden(r, girdi);
-    if ($('sonucYorum') && DT.yorum) $('sonucYorum').textContent = DT.yorum.uret({ sonuc: r.sonuc, gol: p.gol, km: r.speed * 3.6, falso: r.spinRps > 1, ruzgar: d.ruzgar, seri: p.seri || 0, altin: p.altin || 0 }, d.seed);   // yorumcu bandı
+    $('sonucNeden').textContent = kaleciMod() ? kalNeden(r) : neden(r, girdi);
+    if (kaleciMod()) { if ($('sonucYorum')) $('sonucYorum').textContent = ''; }
+    else if ($('sonucYorum') && DT.yorum) $('sonucYorum').textContent = DT.yorum.uret({ sonuc: r.sonuc, gol: p.gol, km: r.speed * 3.6, falso: r.spinRps > 1, ruzgar: d.ruzgar, seri: p.seri || 0, altin: p.altin || 0 }, d.seed);   // yorumcu bandı
     seriYaz();
-    if (d.mod !== 'resmi' && DT.rozet) rozetBildir(DT.rozet.vurus({ gol: !!p.gol, sonuc: r.sonuc, tip: d.pos.tip, km: r.speed * 3.6, falso: r.spinRps > 1, ruzgarHiz: d.ruzgar ? d.ruzgar.hiz : 0, altin: p.altin || 0, seri: p.seri || 0, x: r.gecis ? r.gecis.x : 0, y: r.gecis ? r.gecis.y : 0 }));
+    if (d.mod !== 'resmi' && !kaleciMod() && DT.rozet) rozetBildir(DT.rozet.vurus({ gol: !!p.gol, sonuc: r.sonuc, tip: d.pos.tip, km: r.speed * 3.6, falso: r.spinRps > 1, ruzgarHiz: d.ruzgar ? d.ruzgar.hiz : 0, altin: p.altin || 0, seri: p.seri || 0, x: r.gecis ? r.gecis.x : 0, y: r.gecis ? r.gecis.y : 0 }));
     if (d.mod === 'hayat') { if (p.gol) d.hayatGol++; else d.hayatBitti = true; }
     $('devamBtn').textContent = d.mod === 'hayat' ? (d.hayatBitti ? 'Sonuçları gör' : 'Sıradaki vuruş') : d.idx + 1 >= turSayisi() ? 'Turu bitir' : 'Sıradaki vuruş';
     kutu.hidden = false;
@@ -604,7 +626,7 @@
   function turSonu() {
     d.faz = 'bos';
     var t = toplam(), gol = d.sonuclar.filter(function (s) { return s.puan > 0; }).length;
-    if (d.mod !== 'resmi' && DT.rozet) rozetBildir(DT.rozet.turSonu({ puan: t, vurus: turSayisi(), gol: d.sonuclar.filter(function (s) { return s.gol; }).length }));
+    if (d.mod !== 'resmi' && !kaleciMod() && DT.rozet) rozetBildir(DT.rozet.turSonu({ puan: t, vurus: turSayisi(), gol: d.sonuclar.filter(function (s) { return s.gol; }).length }));
     ekranGoster('tursonu');
     $('turKarakter').src = 'assets/menu/' + d.karakter + '_' + (gol >= 3 ? 'sevinc' : (gol === 0 ? 'kacirma' : 'bekle')) + '.png';
     $('turBaslik').textContent = (d.mod==='resmi'&&kupaHak()>1?'Oyun '+((d.oyunNo||0)+1)+'/'+kupaHak()+': ':'') + gol + (d.mod==='hedef'?' delik, ':' gol, ') + turSayisi() + ' vuruş';
@@ -615,7 +637,7 @@
     var liste = $('turListe'); liste.innerHTML = '';
     d.sonuclar.forEach(function (s) {
       var li = doc.createElement('li');
-      li.innerHTML = '<span class="ad">' + s.ad + '<span class="sonuc-ad">' + ADLAR[s.sonuc] + '</span></span><span class="p' + (s.puan ? '' : ' sifir') + '">' + s.puan + '</span>';
+      li.innerHTML = '<span class="ad">' + s.ad + '<span class="sonuc-ad">' + (kaleciMod() ? (s.gol ? 'Kurtardın' : /gol/.test(s.sonuc) ? 'Gol yedin' : 'Kaçırdı') : ADLAR[s.sonuc]) + '</span></span><span class="p' + (s.puan ? '' : ' sifir') + '">' + s.puan + '</span>';
       liste.appendChild(li);
     });
     if (d.mod === 'resmi') {
@@ -640,6 +662,12 @@
       $('turKarakter').src = 'assets/menu/' + d.karakter + '_' + (hk.rekor ? 'sevinc' : 'kacirma') + '.png';
       $('turNot').textContent = hk.rekor ? '🏆 Yeni rekor! Önceki: ' + hk.onceki + ' gol.' : 'Rekorun: ' + hk.yeni + ' gol. ' + (hk.yeni - hg) + ' gol daha atsan geçerdin.';
       d.sonPaylas = 'Duran Top Hayatta Kal: ' + hg + ' gol üst üste!' + (hk.rekor ? ' 🏆 yeni rekor' : '') + '\nBakalım sen kaç atarsın?';
+    } else if (kaleciMod()) {
+      var ks2 = d.sonuclar.filter(function (x) { return x.gol; }).length, ad = d.karakter.toUpperCase(), eskiR = DT.kalecimod.rekor(), yeniR = DT.kalecimod.rekor(ks2); d.turRekor = yeniR;
+      $('turBaslik').textContent = turSayisi() + ' penaltıda ' + ks2 + ' kurtarış';
+      $('turKarakter').src = 'assets/menu/' + d.karakter + '_' + (ks2 >= 2 ? 'kacirma' : 'sevinc') + '.png';
+      $('turNot').textContent = (yeniR ? '🏆 Yeni rekorun! ' : 'Rekorun: ' + eskiR + ' kurtarış. ') + (ks2 >= 2 ? ad + ' bunu unutmaz.' : ad + ' bu turu aldı.');
+      d.sonPaylas = 'Duran Top: ' + ad + ' bana 5 penaltı attı, ' + ks2 + ' tanesini kurtardım!\nSen kaç kurtarırsın?';
     } else {
       $('turNot').textContent = 'Antrenman: skora yazılmadı.';
     }
@@ -896,6 +924,9 @@
     $('btnAntrenman').addEventListener('click', function () { var me=DT.live.identity();if(me)turBaslat(me.player,'antrenman',null);else secimGoster('antrenman'); });
     if($('btnHedef'))$('btnHedef').addEventListener('click', function () { var me=DT.live.identity();if(!DT.hedef)return;if(me)turBaslat(me.player,'hedef',null);else secimGoster('hedef'); });
     if($('btnGunluk'))$('btnGunluk').addEventListener('click', function () { var me=DT.live.identity();if(!DT.hedef||!DT.modlar)return;if(me)turBaslat(me.player,'gunluk',null);else secimGoster('gunluk'); });
+    if($('btnKaleci'))$('btnKaleci').addEventListener('click', function () { if(DT.kalecimod)secimGoster('kaleci'); });
+    if($('kalHazir'))$('kalHazir').addEventListener('click', kalBasla);
+    $('sahne').addEventListener('pointerdown', kalDal);
     if($('btnHayat'))$('btnHayat').addEventListener('click', function () { var me=DT.live.identity();if(!DT.hedef||!DT.modlar)return;if(me)turBaslat(me.player,'hayat',null);else secimGoster('hayat'); });
     $('btnResmi').addEventListener('click', function () {
       if (kupaKapali()) return;
