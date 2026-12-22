@@ -101,6 +101,7 @@
   var VURUS_POZ = ['vurus1','vurus2','vurus3','bekle'];
   function karakterHazir(id) {return VURUS_POZ.every(function(p){return !!gorseller[id+'_'+p];});}
   function karakterYukle(id) {
+    if(DT.vurusMocap)DT.vurusMocap.load();   // arka planda; hazır olana kadar eski çizim
     var modelReady=id==='meto'&&DT.meto3d?DT.meto3d.load():Promise.resolve(true);
     if(karakterHazir(id))return modelReady.then(function(){return true;});
     if(karakterIstekleri[id])return karakterIstekleri[id];
@@ -510,6 +511,13 @@
       var ball=durum.renderTop,ballScreen=ball&&izdus(ball.x,ball.y,ball.z);
       var ballRadius=ballScreen?A.kale.topYaricap*ballScreen.olcek+4:0;
       var ballLayer=ballScreen?{depth:ballScreen.d,rect:{left:ballScreen.x-ballRadius,top:ballScreen.y-ballRadius,right:ballScreen.x+ballRadius,bottom:ballScreen.y+ballRadius},draw:function(target){topCiz(target,ball,durum.topAci,true);}}:null;
+      if(DT.vurusMocap&&DT.vurusMocap.hazir()){   // gerçek hareket kaydı (js/vurus3d.js)
+        var vm=DT.vurusMocap.yerlestir(pos,{direction:dir,walk:walk3,shot:shot,path:durum.guide,turning:durum.donus}),vu=placement.unit,vx=vm.point[0],vz=vm.point[1];
+        var vo=Object.assign(vm,{id:karakter,viewport:{width:W,height:H,dpr:dpr},walk:walk3,gait:vm.adim?{}:null,viewKey:[W,H,pos.bx,pos.D,vm.yaw,vx,vz].join(':'),ball:ballLayer,project:function(v){return izdus(vx+v[0]*vu,(v[1]-8)*vu,vz+v[2]*vu);}});
+        var kem=DT.vurusMocap._kemikler(vo),hp=kem.joints[0],vc=Math.cos(vm.yaw),vs=Math.sin(vm.yaw),sx=vx+(hp[0]*vc+hp[2]*vs)*vu,sz=vz+(-hp[0]*vs+hp[2]*vc)*vu,sg=izdus(sx,0,sz);
+        if(sg){g.save();g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(sg.x,sg.y,.34*sg.olcek,.12*sg.olcek,0,0,Math.PI*2);g.fill();g.restore();}
+        if(DT.vurusMocap.ciz(g,vo))return;
+      }
       var rootX=placement.point[0],rootZ=placement.point[1],unit=placement.unit,yaw=placement.yaw;
       var anchor=izdus(rootX,0,rootZ),actorScale=unit*anchor.olcek;
       var worldProject=function(v){return izdus(rootX+v[0]*unit,(v[1]-8)*unit,rootZ+v[2]*unit);};
