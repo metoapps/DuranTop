@@ -38,3 +38,4 @@ Ayrıntı için `DEGISIKLIK-<sürüm>.md` dosyalarına bak. Sıra: eskiden yeniy
 | 20261222b | Üç gerçek hareket kaydıyla koşu ve vuruş, beş oyuncuya ortak 3B beden ; koşu köşeyi ele vermez (yalnız görsel) |
 | 20261222c | Gerçekçi kaleci bedeni ve dalışı; file çizim sırası düzeltmesi (yalnız görsel) |
 | 20261222d | Sevinç ve üzülme ekranı: gerçekçi beden + oyuncunun kendi yüzü, kişisel sevinçler (yalnız görsel) |
+| 20261222e | Kişiye özel sevinçler (Fero İK, Lort resepsiyon, buzlu latte), kavrayan eller, kafa–beden düzeltmeleri (yalnız görsel) |

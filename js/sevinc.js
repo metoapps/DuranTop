@@ -1,6 +1,6 @@
 /* Cosmetic only: two celebrations per person. No score, seed or weekly rights. */
 (function(root){'use strict';var D=root.DT;
-var counts={},names={latte:'Bir yudum, bir gol',lort:'Gol otele yazıldı',josh:'Bu gol minik için',fero:'Lezzet tamam, rota hazır',meto:'Bu gol tribüne'};
+var counts={},names={latte:'Bir yudum, bir gol',lort:'Gol otele yazıldı',josh:'Bu gol minik için',fero:'Bu gol işe alındı!',meto:'Bu gol tribüne'};
 function smooth(a,b,t){t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t);}
 function blend(a,b,u){return a.map(function(x,i){return x+(b[i]-x)*u;});}
 function pose(id,t){

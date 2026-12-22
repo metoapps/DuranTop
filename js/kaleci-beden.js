@@ -126,11 +126,13 @@ function coz(h,top){
   var om=ix[s+'Shoulder'],ko=ix[s+'Arm'],on=ix[s+'ForeArm'],el=ix[s+'Hand'],omY=add(X_[ix.Spine2],qr(h.Qg,sub(J[ko],J[ix.Spine2]))),hd=sub(h.el[i],omY),yuk=dot(unit(hd),qr(h.Qg,Y)),ac=clamp(yuk*.55+.05,0,.5);
   cocuk(om,qm(h.Qg,qx(Z,sg*ac)));var S=add(X_[om],qr(Q[om],sub(J[ko],J[om])));
   // bilek = eldiven merkezinin 7 cm gerisi
-  var d0=unit(sub(h.el[i],S)),hedefBilek=sub(h.el[i],mul(d0,.07)),r=ik(S,hedefBilek,kl.a,kl.b,h.dirsek[i]);
+  var d0=unit(sub(h.el[i],S)),hedefBilek=sub(h.el[i],mul(d0,.07)),oz=h.oz&&h.oz[i],r;
+  // Özel el: parmak ve başparmak yönü verilir; h.el tutulan eşyanın (kavrama merkezinin) yeridir
+  if(oz)hedefBilek=mixV(hedefBilek,sub(h.el[i],qr(oz.q,oz.of||[0,0,0])),oz.w);r=ik(S,hedefBilek,kl.a,kl.b,h.dirsek[i]);
   yay(ko,qCer(kl.ust,cerceve(sub(r.orta,S),r.mentese)),S);yay(on,qCer(kl.alt,cerceve(sub(r.uc,r.orta),r.mentese)),r.orta);
   // avuç topa: önkol ekseni etrafında döndürülür
   var ek=unit(sub(r.uc,r.orta)),av=qr(Q[on],K.avuc[s]),is=[0,0,-1],p1=sub(av,mul(ek,dot(av,ek))),p2=sub(is,mul(ek,dot(is,ek))),bur=0;if(len(p1)>.05&&len(p2)>.2){p1=unit(p1);p2=unit(p2);bur=Math.atan2(dot(cross(p1,p2),ek),dot(p1,p2));}
-  Q[on]=qm(qx(ek,clamp(bur,-1.5,1.5)*.45),Q[on]);yay(el,qm(qx(ek,clamp(bur,-1.5,1.5)*.55),Q[on]),r.uc);
+  Q[on]=qm(qx(ek,clamp(bur,-1.5,1.5)*.45),Q[on]);yay(el,qm(qx(ek,clamp(bur,-1.5,1.5)*.55),Q[on]),r.uc);if(oz)Q[el]=qk(Q[el],oz.q,oz.w);
   // bacak
   var ub=ix[s+'UpLeg'],lb=ix[s+'Leg'],fb=ix[s+'Foot'],tb=ix[s+'ToeBase'],Hk=add(X_[ix.Hips],qr(h.Qk,sub(J[ub],J[ix.Hips]))),f=h.ayak[i].slice();f[1]=Math.max(f[1],.10);
   var q=ik(Hk,f,bc.a,bc.b,h.diz[i]);q=dizYukselt(q,Hk,.08);   // diz zemine girmez
@@ -162,5 +164,5 @@ function ciz(g,project,k,z,opt){
  if(!hazir())return false;var top=opt&&opt.top?[opt.top.x,opt.top.y,opt.top.z]:null,a=hedef(k,z,opt||{}),c=coz(a.h,top),m=matris(c,z),U=K.U;
  D.kaleci3d.golge(g,project,{hip:c.X[K.ix.Hips],bas:c.X[K.ix.Head],l:c.X[K.ix.LeftFoot],r:c.X[K.ix.RightFoot]},z);
  return D.meto3d._cizKemik(g,{id:'kaleci',yaw:0,viewport:opt.viewport,gait:{},project:function(v){return project(v[0]*U,(v[1]-8)*U,z+v[2]*U);}},m,{boya:boya,sirt:sirt,yuz:yuzDoku});}
-D.kaleciBeden={hazir:hazir,ciz:ciz,_hedef:hedef,_coz:coz,_cizelge:cizelge,_k:function(){return K;},_kur:function(){if(!kur())return false;if(!K.avuc)K.avuc={Left:unit([-.67,-.69,-.27]),Right:unit([.67,-.69,-.27])};return true;},_matris:matris,_m:{qx:qx,qm:qm,qk:qk,YUZ:YUZ}};
+D.kaleciBeden={hazir:hazir,ciz:ciz,_hedef:hedef,_coz:coz,_cizelge:cizelge,_k:function(){return K;},_kur:function(){if(!kur())return false;if(!K.avuc)K.avuc={Left:unit([-.67,-.69,-.27]),Right:unit([.67,-.69,-.27])};return true;},_matris:matris,_m:{qr:qr,qCer:qCer,cerceve:cerceve,qx:qx,qm:qm,qk:qk,YUZ:YUZ}};
 })(typeof globalThis!=='undefined'?globalThis:window);

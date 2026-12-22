@@ -66,6 +66,8 @@ function boya(id,mesh,kaynak,portre){   // portre: Meto'nun kafası, saçı ve g
  var ten=lin(K.ten),renk={1:ten,2:lin(K.forma),3:lin(K.sort),4:lin(K.corap),5:lin(K.krampon),6:lin(K.sac),7:lin(K.serit),8:lin(K.forma),11:lin(K.sac)};
  for(var i=0;i<durum.sinif.length;i++){var s=durum.sinif[i],r=renk[s],p=i*15;if(s===2&&Math.abs(a[p])>72)r=renk[7];   // kol ağzı şeridi
   if(r){a[p+8]=r[0];a[p+9]=r[1];a[p+10]=r[2];}
+  if(s===8){a[p]=0;a[p+1]=320;a[p+2]=6;}   // Meto'nun formasındaki kabartma yazı: herkeste gizli (sırt yazısı ayrıca basılır)
+  if(portre&&a[p+1]>366&&a[p+1]<=400&&Math.abs(a[p])<26&&s===1){var kb=1+.34*clamp((a[p+1]-372)/16,0,1);a[p]*=kb;a[p+2]=8+(a[p+2]-8)*kb;}   // boyun: büyük kafaya göre kalın
   if(portre&&(s===6||s===10||s===11||(s===0&&a[p+1]>386)||(s===1&&a[p+1]>399&&Math.abs(a[p])<30))){a[p]=0;a[p+1]=400;a[p+2]=6;}
   if(K.kel&&(s===10||s===11)){a[p]=0;a[p+1]=415;a[p+2]=8;}}
  return a;}
