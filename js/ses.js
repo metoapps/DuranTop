@@ -37,6 +37,20 @@
   }
 
   // A short impact excites damped metal modes; net impact has no pitched ringing.
+  /* Hedef sesleri (metal/çan sentezi: her titreşim ayrı ayrı söner). [frekans oranı, şiddet, sönüm sn]
+   * cin: delikten geçiş (perde seriyle yükselir), halka: halkaya çarpma, agbom: gergin ağdan dönüş, altin: altın bölgeden gol. */
+  var CAN=[[1,.50,.95],[2.0,.22,.60],[2.76,.20,.42],[5.40,.10,.20],[8.93,.05,.09]],DEMIR=[[1,.34,.30],[1.52,.28,.24],[2.31,.22,.17],[3.47,.14,.11],[5.13,.08,.06]];
+  var GAM=[0,2,4,7,9,12,14,16,19,21,24];
+  function hedefSes(ad,rate,o){rate=rate||44100;o=o||{};var nota=[],sure=1.5,mod=CAN,i,j;
+    if(ad==='cin'){var b=784*Math.pow(2,GAM[Math.min(GAM.length-1,Math.max(0,(o.seri||1)-1))]/12);nota=[[0,b,1]];if((o.puan||0)>=5)nota.push([.11,b*1.4983,.85]);}
+    else if(ad==='altin'){nota=[[0,1047,.7],[.075,1319,.7],[.15,1568,.75],[.225,2093,.9]];sure=1.8;}
+    else if(ad==='halka'){mod=DEMIR;nota=[[0,620,1]];sure=.75;}
+    else{mod=[[1,.7,.11],[1.6,.3,.07]];nota=[[0,92,1]];sure=.4;}
+    var n=Math.ceil(rate*sure),d=new Float32Array(n),tepe=0,st=91;
+    nota.forEach(function(q){var i0=Math.floor(q[0]*rate);mod.forEach(function(m){var w=2*Math.PI*q[1]*m[0]/rate,k=Math.exp(-1/(m[2]*rate)),a=q[2]*m[1];if(q[1]*m[0]>rate*.45)return;for(i=i0,j=0;i<n;i++,j++){d[i]+=a*Math.sin(w*j)*(ad==='agbom'?1:1+.12*Math.sin(j*2*Math.PI*5.5/rate));a*=k;}});});
+    for(i=0;i<n;i++){st=(Math.imul(st,1664525)+1013904223)|0;var t=i/rate,g=((st>>>0)/4294967296)*2-1;d[i]+=g*(ad==='halka'?.30:ad==='agbom'?.22:.06)*Math.exp(-t/(ad==='agbom'?.03:.006));d[i]*=Math.min(1,t/.0012)*Math.min(1,(sure-t)/.04);tepe=Math.max(tepe,Math.abs(d[i]));}
+    for(i=0;i<n;i++)d[i]*=.72/tepe;return d;}
+  function hedefCal(ad,o){var v=hedefSes(ad,ctx.sampleRate,o),b=ctx.createBuffer(1,v.length,ctx.sampleRate),s=ctx.createBufferSource(),g=ctx.createGain();b.getChannelData(0).set(v);s.buffer=b;g.gain.value=ad==='agbom'?.8:ad==='halka'?.6:.62;s.connect(g);g.connect(ana);s.start(ctx.currentTime);s.onended=function(){s.disconnect();g.disconnect();};}
   function ornekUret(ad,rate,seed){rate=rate||44100;var duration=ad==='direk'?1.15:.43,n=Math.ceil(rate*duration),data=new Float32Array(n),state=seed||37;
     function noise(){state=(Math.imul(state,1664525)+1013904223)|0;return ((state>>>0)/4294967296)*2-1;}
     var modes=[[482,.23,.43],[781,.18,.31],[1193,.13,.20],[1741,.075,.14],[2637,.035,.075]],low=0,peak=0;
@@ -122,11 +136,12 @@
     baraj: function () { gurultuSes(0.16, 'lowpass', 300, 0.7, 0.9, 0.004); ton('sine', 90, 0.16, 0.6, 55); },
     gol: function () { sustur(); kayitliYaDaSentez('gol', true); },
     ah: function () { gurultuSes(1.0, 'bandpass', 420, 0.6, 0.4, 0.3); },
-    islik: function () { kayitliYaDaSentez('islik', false); }
+    islik: function () { kayitliYaDaSentez('islik', false); },
+    cin: function (o) { hedefCal('cin',o); }, halka: function (o) { hedefCal('halka',o); }, agbom: function (o) { hedefCal('agbom',o); }, altin: function (o) { hedefCal('altin',o); }
   };
 
   DT.ses = {
-    ornekUret:ornekUret,acikMi: function () { return acik; },kayitVarMi: function (ad) { return !!kayit[ad]; },
+    ornekUret:ornekUret,hedefSes:hedefSes,acikMi: function () { return acik; },kayitVarMi: function (ad) { return !!kayit[ad]; },
     seviyeAyarla: function (v) { carpan = Math.max(0, Math.min(1, +v || 0)); if (ana) ana.gain.value = 0.8 * carpan; },   // efektler (vuruş, direk, ağ, düdük, gol uğultusu) ses düzeyi
     ayarla: function (v) {                       // kullanıcı dokunuşuyla çağrılmalı
       acik = !!v;

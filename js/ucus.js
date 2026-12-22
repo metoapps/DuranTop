@@ -26,12 +26,24 @@ function accelF(vx,vy,vz,ox,oy,oz,ex,out,wx,wz){var P=A.aerodinamik,R=A.kale.top
  var c0=oy*rz-oz*vy,c1=oz*rx-ox*rz,c2=ox*vy-oy*rx,cm=Math.sqrt(c0*c0+c1*c1+c2*c2),sp=R*cm/Math.max(speed*speed,1e-9)*ex;
  var cl=Math.min(P.clTavan,P.clEgilim*sp),lift=q*speed*speed*cl,kd=-q*P.cd*speed,lm=cm>1e-9?lift/cm:0;
  out[0]=vx;out[1]=vy;out[2]=vz;out[3]=kd*rx+lm*c0;out[4]=kd*vy+lm*c1-A.yercekimi;out[5]=kd*rz+lm*c2;}
+/* JUNINHO VURUŞU (dönmeyen, yalpalayan top) — yalnız antrenman ve hedef ağı (k10.juninho).
+ * Yan kuvvet modeli abahodirov/freekick-simulator'dan uyarlandı (MIT, © 2026 abdurahmon; lisans metni: UCUNCU-TARAF.md):
+ * dönüş yokken top arkasındaki hava izi kararsızdır; kuvvet yön değiştirerek yol boyunca yavaşça salınır. Kritik hızın (≈12 m/sn) altında etki söner.
+ * KN null iken hiçbir hesap değişmez. */
+var KN=null,JN={merkezY:-.30,yaricap:.19,minGuc:.65,cl:.20};   // cl: kaynak modelde .13; oyunda görülsün diye 1,5 kat (28 m'de ortalama ≈0,5 m sapma)
+function juninhoMu(contact,guc){return !!contact&&Math.hypot(contact.x||0,(contact.y||0)-JN.merkezY)<=JN.yaricap&&(guc===undefined||guc>=JN.minGuc);}
+function knKur(tohum){var a=tohum|0;function r(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+ return{p1:r()*2*Math.PI,p2:r()*2*Math.PI,k1:2*Math.PI/(10+r()*6),k2:2*Math.PI/(13+r()*8)};}
+function knEkle(F,vx,vy,vz,wx,wz,z){var P=A.aerodinamik,R=A.kale.topYaricap,rx=vx-wx,rz=vz-wz,sp=Math.sqrt(rx*rx+vy*vy+rz*rz),h=Math.sqrt(rx*rx+rz*rz);if(h<1e-6)return;
+ var Re=P.havaYogunlugu*sp*2*R/1.81e-5,k=.5*P.havaYogunlugu*Math.PI*R*R/P.kutle*JN.cl*sp*sp/(1+Math.exp(-(Re-1.78e5)/1.91e4));
+ var c1=k*Math.sin(KN.p1+z*KN.k1),c2=k*.6*Math.sin(KN.p2+z*KN.k2),e1x=rz/h,e1z=-rx/h;   // e1: yatay sağ, e2: yukarı
+ F[3]+=c1*e1x-c2*vy*rx/(h*sp);F[4]+=c2*h/sp;F[5]+=c1*e1z-c2*vy*rz/(h*sp);}
 var F1=new Float64Array(6),F2=new Float64Array(6),F3=new Float64Array(6),F4=new Float64Array(6);
 function stepF(s,omega,t,h){var ox=omega[0],oy=omega[1],oz=omega[2],h2=h/2,k=A.aerodinamik.spinSonumu,e0=Math.exp(-k*t),e1=Math.exp(-k*(t+h2)),e2=Math.exp(-k*(t+h)),hava=s[1]>.25,wx=hava?RZ[0]:0,wz=hava?RZ[1]:0;   // yerde yuvarlanırken rüzgâr etkisi yok
- accelF(s[3],s[4],s[5],ox,oy,oz,e0,F1,wx,wz);
- accelF(s[3]+h2*F1[3],s[4]+h2*F1[4],s[5]+h2*F1[5],ox,oy,oz,e1,F2,wx,wz);
- accelF(s[3]+h2*F2[3],s[4]+h2*F2[4],s[5]+h2*F2[5],ox,oy,oz,e1,F3,wx,wz);
- accelF(s[3]+h*F3[3],s[4]+h*F3[4],s[5]+h*F3[5],ox,oy,oz,e2,F4,wx,wz);
+ accelF(s[3],s[4],s[5],ox,oy,oz,e0,F1,wx,wz);var kn=KN&&hava;if(kn)knEkle(F1,s[3],s[4],s[5],wx,wz,s[2]);
+ accelF(s[3]+h2*F1[3],s[4]+h2*F1[4],s[5]+h2*F1[5],ox,oy,oz,e1,F2,wx,wz);if(kn)knEkle(F2,F2[0],F2[1],F2[2],wx,wz,s[2]+h2*F1[2]);
+ accelF(s[3]+h2*F2[3],s[4]+h2*F2[4],s[5]+h2*F2[5],ox,oy,oz,e1,F3,wx,wz);if(kn)knEkle(F3,F3[0],F3[1],F3[2],wx,wz,s[2]+h2*F2[2]);
+ accelF(s[3]+h*F3[3],s[4]+h*F3[4],s[5]+h*F3[5],ox,oy,oz,e2,F4,wx,wz);if(kn)knEkle(F4,F4[0],F4[1],F4[2],wx,wz,s[2]+h*F3[2]);
  var h6=h/6;return [s[0]+h6*(F1[0]+2*F2[0]+2*F3[0]+F4[0]),s[1]+h6*(F1[1]+2*F2[1]+2*F3[1]+F4[1]),s[2]+h6*(F1[2]+2*F2[2]+2*F3[2]+F4[2]),
   s[3]+h6*(F1[3]+2*F2[3]+2*F3[3]+F4[3]),s[4]+h6*(F1[4]+2*F2[4]+2*F3[4]+F4[4]),s[5]+h6*(F1[5]+2*F2[5]+2*F3[5]+F4[5])];}
 var RFIZ=false;   // kural 15 (kupa rüzgârı): yalnız o kuralın uçuşunda stepF (rüzgârlı) kullanılır; eski kurallar step ile bit düzeyinde aynı kalır
@@ -50,7 +62,7 @@ function groundImpulse(velocity,omega,normalImpulse){
  var impulse=Math.min(.4*m*speed,.25*Math.max(0,normalImpulse)),j=slip.map(v=>-impulse*v/Math.max(speed,1e-12));
  return {velocity:[velocity[0]+j[0]/m,velocity[1],velocity[2]+j[1]/m],spin:[omega[0]-R*j[1]/I,omega[1],omega[2]+R*j[0]/I]};
 }
-function integrate(pos,velocity,omega,options){var eskiR=RFIZ;RFIZ=!!(options&&options.ruzgarFiz===true);try{return integrateIc(pos,velocity,omega,options);}finally{RFIZ=eskiR;}}
+function integrate(pos,velocity,omega,options){var eskiR=RFIZ,eskiK=KN;RFIZ=!!(options&&options.ruzgarFiz===true);KN=options&&options.yalpa||null;try{return integrateIc(pos,velocity,omega,options);}finally{RFIZ=eskiR;KN=eskiK;}}
 function integrateIc(pos,velocity,omega,options){options=options||{};RZ=options.ruzgar||[0,0];var rulo=options.rulo===undefined?.055:options.rulo,ruloV=options.ruloV||0,minVaris=options.minVaris||0,dt=options.dt||1/120,R=A.kale.topYaricap,t=options.startTime||0,s=(options.initialPosition||[pos.bx,R,0]).concat(velocity),path=[{t:t,x:s[0],y:s[1],z:s[2]}];
  omega=omega.slice();
  for(var i=0;i<Math.ceil(8/dt);i++){
@@ -146,6 +158,7 @@ function energyLaunchIc(pos,aim,contact,hata,quality,noise,guc,tracked,k10,falso
  /* Kural 10 (k10, şimdilik yalnız antrenman/hedef): sert vuruş gerçekten hızlı (her iki vuruşta %100 = 36 m/sn ≈130 km/sa, %30'da 9 m/sn);
   * temas yüksekliği atış açısını belirler (alt: yükselir, orta: nişan yüksekliği, üst: yerden); yeşilden çok uzak + sert vuruş: top savrulur. */
  var x=contact.x||0,y=contact.y||0,r=Math.hypot(x,y);if(r>.85){x*=.85/r;y*=.85/r;r=.85;}
+ var temasX=x,temasY=y,jn=!!(k10&&k10.juninho&&juninhoMu(contact,power));if(jn){x=0;y=0;r=0;}   // Juninho: kısa ve sert temas; top dönmeden, nişan yüksekliğine çıkar
  var R=A.kale.topYaricap,m=A.aerodinamik.kutle,inertia=(2/3)*m*R*R;
  var nominal=k10?9+(36-9)*(power-.3)/.7:A.hiz[pos.tip]*power,clean=fixedDirection(pos,aim,nominal,tracked);
  var yaw=Math.atan2(clean[0],clean[2])+hata*.14+(1-quality)*.010*noise();
@@ -168,8 +181,8 @@ function energyLaunchIc(pos,aim,contact,hata,quality,noise,guc,tracked,k10,falso
  var budget=.5*m*nominal*nominal*Math.pow(.72+.28*quality,2)*(1-(falsoDenge?.08:.45)*r*r);
  var speed=Math.sqrt(2*budget/(m+inertia*Math.pow(Math.hypot.apply(null,spinPerSpeed),2)));
  var v=direction.map(function(a){return a*speed;}),omega=spinPerSpeed.map(function(a){return a*speed;});
- var flight=integrate({bx:pos.bx,D:pos.D+R,tip:pos.tip},v,omega,{groundSpin:true,rulo:k10?A.aerodinamik.ruloK10:undefined,ruloV:k10?A.aerodinamik.ruloVK10:0,minVaris:k10?A.aerodinamik.minVarisK10:0,ruzgar:k10&&k10.ruzgar?k10.ruzgar:ruzgarKupa,ruzgarFiz:!!ruzgarKupa});   // kural 10: gerçek çimde yuvarlanma sürtünmesi (yavaş top kaleye varamadan durur)
- flight.initialVelocity=v;flight.spin=omega;flight.spinRps=Math.hypot.apply(null,omega)/(2*Math.PI);flight.speed=speed;flight.contact={x:x,y:y};
+ var secenek={groundSpin:true,rulo:k10?A.aerodinamik.ruloK10:undefined,ruloV:k10?A.aerodinamik.ruloVK10:0,minVaris:k10?A.aerodinamik.minVarisK10:0,ruzgar:k10&&k10.ruzgar?k10.ruzgar:ruzgarKupa,ruzgarFiz:!!ruzgarKupa},hedefYeri={bx:pos.bx,D:pos.D+R,tip:pos.tip},duz=null;if(jn&&typeof k10.juninho==='number'){duz=integrate(hedefYeri,v,omega,secenek);secenek.yalpa=knKur(k10.juninho^0x4A554E49);}var flight=integrate(hedefYeri,v,omega,secenek);if(jn){flight.juninho=true;if(duz)flight.sapma=Math.hypot(flight.son.x-duz.son.x,flight.son.y-duz.son.y);}   // kural 10: gerçek çimde yuvarlanma sürtünmesi (yavaş top kaleye varamadan durur)
+ flight.initialVelocity=v;flight.spin=omega;flight.spinRps=Math.hypot.apply(null,omega)/(2*Math.PI);flight.speed=speed;flight.contact={x:temasX,y:temasY};
  flight.energy={available:budget,translation:.5*m*speed*speed,rotation:.5*inertia*Math.pow(Math.hypot.apply(null,omega),2),nominalSpeed:nominal};return flight;
 }
 function energyLaunch(pos,aim,contact,hata,quality,noise,guc,tracked,k10,falsoDenge,ruzgarKupa){var eski=HIZLI;HIZLI=!!k10;try{return energyLaunchIc(pos,aim,contact,hata,quality,noise,guc,tracked,k10,falsoDenge,ruzgarKupa);}finally{HIZLI=eski;}}
@@ -181,5 +194,5 @@ function postImpact(v,w,n){var R=A.kale.topYaricap,m=A.aerodinamik.kutle,I=2*m*R
  var amount=Math.min(sn/(1/m+R*R/I),mu*jn),jt=slip.map(x=>-x*amount/Math.max(sn,1e-12));
  return{velocity:v.map((x,i)=>x+(jn*n[i]+jt[i])/m),spin:cross(arm,jt).map((x,i)=>w[i]+x/I)};
 }
-DT.ucus={postImpact:postImpact,groundImpulse:groundImpulse,energyLaunch:energyLaunch,fixedDirection:fixedDirection,hedefliLaunch:hedefliLaunch,acceleration:acceleration,integrate:integrate,launch:launch,temizHiz:temizHiz};
+DT.ucus={juninhoMu:juninhoMu,JUNINHO:JN,postImpact:postImpact,groundImpulse:groundImpulse,energyLaunch:energyLaunch,fixedDirection:fixedDirection,hedefliLaunch:hedefliLaunch,acceleration:acceleration,integrate:integrate,launch:launch,temizHiz:temizHiz};
 })(typeof globalThis!=='undefined'?globalThis:window);

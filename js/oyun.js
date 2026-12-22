@@ -20,6 +20,10 @@
   function pozlar(){if(d.mod==='gunluk'&&d.gunPoz)return d.gunPoz;if(DT.hedef&&d.mod==='hedef')return DT.hedef.pozisyonlar;if(DT.hedef&&d.mod==='antrenman')return DT.hedef.antrenmanTuru;return A.pozisyonlar;}
   function turSayisi(){return d.mod==='hayat'?1e9:pozlar().length;}
   function yeniModMu(){return d.mod==='gunluk'||d.mod==='hayat';}
+  /* Juninho vuruşu ve hedef sesleri: kupa, günlük ve hayatta kal değişmez. */
+  function juninhoAcik(){return d.mod==='antrenman'||d.mod==='hedef';}
+  function juninhoVurus(girdi){return !!girdi.juninho&&DT.ucus.juninhoMu(girdi.contact,girdi.guc);}
+  function fileSesi(r,p){if(r.sonuc==='delik')DT.ses.cal('cin',{seri:p&&p.seri||1,puan:r.delik&&r.delik.puan});else DT.ses.cal('file',{hiz:r.speed});if(p&&p.altin)DT.ses.cal('altin');}
   function hesap(g){return g.pos&&g.pos.tip==='hedef'?DT.hedef.hesapla(g):DT.fizik.hesapla(g);}
 
   var ayar = { ses: true, cubuk: true, muzik: true, solEl: false, buyuk: false, hareketAz: false, titresim: true, sv: { muzik: 100, efekt: 100, tribun: 100 } }, hareketKapatildi = false;
@@ -327,7 +331,7 @@
     var zaman = typeof zamanVerilen === 'number' ? zamanVerilen : (zamanVerilen === null ? null : (cubukAktif() ? cubukDegeri(now) : null));
     if (fifaMod() && !(d.fifa && d.fifa.atis)) return;   // FIFA frikikte yalnız sayaç vurdurur
     d.fifa = { faz: null }; fifaYaz();
-    var girdi = { pos: d.pos, aim: d.aim, contact: d.contact, falso: d.falso, zaman: zaman, seed: d.seed,guc:d.guc,durus:d.durus,temasFizigi:true,enerjiFizigi:true,takipFizigi:true,yerTakibi:true,golGeometrisi:true,penaltiTahmin:true,sabitKol:true,antrenman: d.mod === 'antrenman',falsoDenge:true,akilliFrikik:true,kaleciV13:true,kaleciV14:true,balistikDalis:true,direkFizigi:true,kural10:d.mod!=='resmi',ruzgar:ruzgarDizi(),ruzgarKupa:d.mod==='resmi'&&d.ruzgar?ruzgarDizi():undefined,seviye:d.mod==='hayat'?DT.modlar.hayatZorluk(d.hayatGol).seviye:undefined };
+    var girdi = { pos: d.pos, aim: d.aim, contact: d.contact, falso: d.falso, zaman: zaman, seed: d.seed,guc:d.guc,durus:d.durus,temasFizigi:true,enerjiFizigi:true,takipFizigi:true,yerTakibi:true,golGeometrisi:true,penaltiTahmin:true,sabitKol:true,antrenman: d.mod === 'antrenman',falsoDenge:true,akilliFrikik:true,kaleciV13:true,kaleciV14:true,balistikDalis:true,direkFizigi:true,kural10:d.mod!=='resmi',juninho:juninhoAcik()||undefined,ruzgar:ruzgarDizi(),ruzgarKupa:d.mod==='resmi'&&d.ruzgar?ruzgarDizi():undefined,seviye:d.mod==='hayat'?DT.modlar.hayatZorluk(d.hayatGol).seviye:undefined };
     if(d.mod==='resmi' && DT.live){
       var requestIdx=d.idx,requestPlayer=d.karakter,requestRoom=DT.live.getState().room.id;
       d.faz='gonderiliyor';$('vurBtn').disabled=true;$('vurBtn').textContent='Kaydediliyor…';
@@ -379,7 +383,7 @@
 
   /* Gol sayılan sonuçlar: serbest vuruş/penaltıda gol ve direkten gol, hedef ağında delikten geçen top ('delik'). Tepkiler (sevinç, tribün, ağ sesi, flaş) hepsi için aynıdır. */
   function golMu(r) { return r.sonuc === 'gol' || r.sonuc === 'direk_gol' || r.sonuc === 'delik'; }
-  var SONUC_SES = { gol: null, direk_gol: 'direk', direk_disari: 'direk', kurtaris: 'kurtaris', baraj: 'baraj', aut: null };
+  var SONUC_SES = { gol: null, direk_gol: 'direk', direk_disari: 'direk', kurtaris: 'kurtaris', baraj: 'baraj', aut: null, halka: 'halka', ag: 'agbom' };
 
   /* Presentation only: >120 km/h, at least four metres at full speed, then
    * a short smoothly ramped bullet-time window. Physics samples stay intact. */
@@ -431,7 +435,7 @@
       out.kaleci = (!r.kaleci.onKarar && (r.sonuc === 'baraj' || r.sonuc === 'kisa')) ? { x: 0, y: 1, poz: 'bekle', yon: 0, ilerleme: 0 } : r.kaleci.cizimKonum(sim, r.olayT);
       var olayT = an.olayT;
       if (r.direkTemas && !T.direk && sim >= r.direkTemas.t) { T.direk = true; if (H.ses !== false) DT.ses.cal('direk', { hiz: r.speed }); }
-      if (!T.file && golMu(r) && sim >= an.fileT) { T.file = true; if (H.ses !== false) DT.ses.cal('file', { hiz: r.speed }); }
+      if (!T.file && golMu(r) && sim >= an.fileT) { T.file = true; if (H.ses !== false) fileSesi(r, gecerliSonuc && gecerliSonuc.p); }
       if (sim >= olayT) { out.kaleci.saved = r.tuttu; if (!T.olay) { T.olay = true; var ses = SONUC_SES[r.sonuc]; if (H.ses !== false && ses && !(T.direk && ses === 'direk')) DT.ses.cal(ses, { hiz: r.speed }); } }
     }
     var rel = Math.max(0, sim - (H.baslangic === undefined ? -0.55 : H.baslangic)), girdi = Math.min(1, rel / 0.6), cikis = Math.min(1, (r.olayT + (H.sonra === undefined ? 1.0 : H.sonra) - sim) / 0.5);   // yakınlaşma içeri ve dışarı yumuşak
@@ -466,7 +470,7 @@
         out.kaleci = (!r.kaleci.onKarar&&(r.sonuc === 'baraj'||r.sonuc === 'kisa')) ? {x:0,y:1,poz:'bekle',yon:0,ilerleme:0} : r.kaleci.cizimKonum(simT,r.olayT);
         var se = simT - an.olayT;
         if(r.direkTemas&&!an.direk&&simT>=r.direkTemas.t){an.direk=true;DT.ses.cal('direk',{hiz:r.speed});if(r.sonuc==='direk_disari'&&DT.tezahurat)an.uh=DT.tezahurat.uh();}   // direkten döndü: toplu "ahhh"
-        if(!an.file&&golMu(r)&&simT>=an.fileT){an.file=true;DT.ses.cal('file',{hiz:r.speed});}
+        if(!an.file&&golMu(r)&&simT>=an.fileT){an.file=true;fileSesi(r,gecerliSonuc&&gecerliSonuc.p);}
         if(se >= 0){out.kaleci.saved = r.tuttu;}
         if (se >= 0) {
           if (!an.olay) {
@@ -544,6 +548,7 @@
     if (p.altin) parca.push('altın bölge +' + p.altin); if (p.seriEk) parca.push('seri ×' + p.carpan + ' +' + p.seriEk);
     parca.push(Math.round(r.speed * 3.6) + ' km/sa');
     if(r.spinRps>1)parca.push((girdi.contact.x<-.12?'Sağa':girdi.contact.x>.12?'Sola':'Dikey')+' falso');
+    if(r.juninho)parca.push((r.sapma||0)>=.05?'Juninho vuruşu: top '+Math.round(r.sapma*100)+' cm saptı':'Juninho vuruşu tutmadı: top yerden gitti');
     $('sonucDetay').textContent = parca.join(' · ');
     $('sonucNeden').textContent = neden(r, girdi);
     if ($('sonucYorum') && DT.yorum) $('sonucYorum').textContent = DT.yorum.uret({ sonuc: r.sonuc, gol: p.gol, km: r.speed * 3.6, falso: r.spinRps > 1, ruzgar: d.ruzgar, seri: p.seri || 0, altin: p.altin || 0 }, d.seed);   // yorumcu bandı
@@ -681,8 +686,8 @@
   }
 
   function temasCiz(){var cv=$('temasTop'),g=cv.getContext('2d'),x=110+d.contact.x*90,y=110-d.contact.y*90;
-    g.clearRect(0,0,220,220);var fill=g.createRadialGradient(78,65,5,110,110,100);fill.addColorStop(0,'#fff');fill.addColorStop(1,'#aaa');g.fillStyle=fill;g.beginPath();g.arc(110,110,95,0,Math.PI*2);g.fill();g.strokeStyle='#555';g.lineWidth=2;for(var i=0;i<5;i++){var a=i*Math.PI*2/5;g.beginPath();g.moveTo(110,110);g.lineTo(110+Math.cos(a)*90,110+Math.sin(a)*90);g.stroke();}g.fillStyle='#111';g.beginPath();for(i=0;i<5;i++){a=i*Math.PI*2/5-Math.PI/2;g.lineTo(110+Math.cos(a)*25,110+Math.sin(a)*25);}g.closePath();g.fill();g.strokeStyle='#3ddc84';g.lineWidth=4;g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.stroke();
-    $('temasNot').textContent=(Math.abs(d.contact.x)<.12?'Düz':d.contact.x<0?'Sağa falso':'Sola falso')+' · '+(d.contact.y<-.15?'Yükselen':d.contact.y>.15?'Öne dönüşlü':'Dengeli')+' şut';
+    g.clearRect(0,0,220,220);var fill=g.createRadialGradient(78,65,5,110,110,100);fill.addColorStop(0,'#fff');fill.addColorStop(1,'#aaa');g.fillStyle=fill;g.beginPath();g.arc(110,110,95,0,Math.PI*2);g.fill();g.strokeStyle='#555';g.lineWidth=2;for(var i=0;i<5;i++){var a=i*Math.PI*2/5;g.beginPath();g.moveTo(110,110);g.lineTo(110+Math.cos(a)*90,110+Math.sin(a)*90);g.stroke();}g.fillStyle='#111';g.beginPath();for(i=0;i<5;i++){a=i*Math.PI*2/5-Math.PI/2;g.lineTo(110+Math.cos(a)*25,110+Math.sin(a)*25);}g.closePath();g.fill();if(juninhoAcik()){var J=DT.ucus.JUNINHO,ic=DT.ucus.juninhoMu(d.contact);g.beginPath();g.arc(110,110-J.merkezY*90,J.yaricap*90,0,Math.PI*2);g.fillStyle=ic?'rgba(255,196,40,.55)':'rgba(255,196,40,.22)';g.fill();g.setLineDash([5,4]);g.strokeStyle='#d99a00';g.lineWidth=2.5;g.stroke();g.setLineDash([]);}g.strokeStyle='#3ddc84';g.lineWidth=4;g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.stroke();
+    $('temasNot').textContent=juninhoAcik()&&DT.ucus.juninhoMu(d.contact)?'Juninho vuruşu · en az %65 güç: top yalpalar':(Math.abs(d.contact.x)<.12?'Düz':d.contact.x<0?'Sağa falso':'Sola falso')+' · '+(d.contact.y<-.15?'Yükselen':d.contact.y>.15?'Öne dönüşlü':'Dengeli')+' şut';
   }
   /* Duruş (vücut yönü) ile nişan (topun gideceği yer) AYRI şeylerdir: ikisi aynı ekranda ama bağımsız oklarla seçilir.
    * Vücut okları: basılı tutulduğu sürece oyuncu -1..1 arasında döner (saniyede 0,9 birim ≈ 21°/sn) ve yerinde küçük adımlar atar.
@@ -729,10 +734,10 @@
   var onizBel = { key: '', yol: null, t: -1e9 };
   function fifaOnizleme(now) {
     if (!d.aim || !d.pos) return null;
-    var c = d.contact || { x: 0, y: 0 }, key = [d.pos.ad, d.aim.x.toFixed(2), d.aim.y.toFixed(2), (+c.x).toFixed(2), (+c.y).toFixed(2), k10() ? 1 : 0, d.ruzgar ? d.ruzgar.vx + ',' + d.ruzgar.vz : ''].join('|');
+    var c = d.contact || { x: 0, y: 0 }, key = [d.pos.ad, d.aim.x.toFixed(2), d.aim.y.toFixed(2), (+c.x).toFixed(2), (+c.y).toFixed(2), k10() ? 1 : 0, juninhoAcik() ? 1 : 0, d.ruzgar ? d.ruzgar.vx + ',' + d.ruzgar.vz : ''].join('|');
     if (onizBel.key === key) return onizBel.yol;
     if (onizBel.yol && now - onizBel.t < 70) return onizBel.yol;   // en çok ≈14 kez/sn yenilenir (ok tuşu ya da falso sürüklemesi sırasında takılma olmasın)
-    var f = DT.ucus.energyLaunch(d.pos, d.aim, c, 0, 1, function () { return 0; }, 1, true, k10() ? { hata: 0, bant: DT.zamanBandi(d.aim, 1, true), ruzgar: ruzgarDizi() } : null,true,d.mod === 'resmi' && d.ruzgar ? ruzgarDizi() : undefined);   // ok, rüzgârla sapan gerçek yolu gösterir
+    var f = DT.ucus.energyLaunch(d.pos, d.aim, c, 0, 1, function () { return 0; }, 1, true, k10() ? { hata: 0, bant: DT.zamanBandi(d.aim, 1, true), ruzgar: ruzgarDizi(), juninho: juninhoAcik() } : null,true,d.mod === 'resmi' && d.ruzgar ? ruzgarDizi() : undefined);   // ok, rüzgârla sapan gerçek yolu gösterir
     onizBel = { key: key, yol: f.yol, t: now }; return onizBel.yol;
   }
   // FIFA sistemi (yer oku + falso + basılı tut güç + geri dönen ibre) artık penaltı, frikik ve hedef ağında aynı.

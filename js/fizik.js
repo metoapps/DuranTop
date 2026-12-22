@@ -81,7 +81,7 @@
     var kontrolSapmasi=hata*DT.koseBandi(aim)/bant;
     var bandaGirdi = zamanVar && Math.abs(hata) <= bant;
     var quality = Math.exp(-Math.pow(hata / (0.18*bant/A.zaman.bant), 2));
-    var flight = girdi.enerjiFizigi===true ? DT.ucus.energyLaunch(pos,aim,girdi.contact||{x:0,y:0},kontrolSapmasi,quality,gauss,girdi.guc,girdi.takipFizigi===true,girdi.kural10===true?{hata:hata,bant:bant,ruzgar:girdi.ruzgar}:null,girdi.falsoDenge===true,girdi.ruzgarKupa) : DT.ucus.hedefliLaunch(pos,aim,girdi.contact||{x:0,y:0},kontrolSapmasi,quality,gauss,girdi.guc,girdi.gucZorlugu!==false,girdi.temasFizigi===true);
+    var flight = girdi.enerjiFizigi===true ? DT.ucus.energyLaunch(pos,aim,girdi.contact||{x:0,y:0},kontrolSapmasi,quality,gauss,girdi.guc,girdi.takipFizigi===true,girdi.kural10===true?{hata:hata,bant:bant,ruzgar:girdi.ruzgar,juninho:girdi.juninho===true?(girdi.seed|0):undefined}:null,girdi.falsoDenge===true,girdi.ruzgarKupa) : DT.ucus.hedefliLaunch(pos,aim,girdi.contact||{x:0,y:0},kontrolSapmasi,quality,gauss,girdi.guc,girdi.gucZorlugu!==false,girdi.temasFizigi===true);
     var cx=flight.contact.x,cy=flight.contact.y,bx=pos.bx,D=pos.D,T=flight.T,dt=1/120,ornekler=flight.yol;
     var ax=flight.son.x,ay=flight.son.y;
 
@@ -235,7 +235,7 @@
     var yol = ornekler.slice(0, olayIndex + 1).concat(sonrasi);
 
     return {
-      ...(girdi.golGeometrisi?{fileT:fileT}:{}),energy:flight.energy,quality: quality, speed: flight.speed, spin: flight.spin, spinRps: flight.spinRps,
+      ...(girdi.golGeometrisi?{fileT:fileT}:{}),...(flight.juninho?{juninho:true,sapma:flight.sapma||0}:{}),energy:flight.energy,quality: quality, speed: flight.speed, spin: flight.spin, spinRps: flight.spinRps,
       cizgiyiGecti:flight.reached,ucusYol: ornekler, contact: {x:cx,y:cy}, tuttu: tuttu,
       sonuc: sonuc,                 // gol | kurtaris | direk_gol | direk_disari | baraj | aut
       yol: yol, olayT: e.t, ucusT: T,
