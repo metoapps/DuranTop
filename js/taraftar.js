@@ -165,6 +165,7 @@ var panoCache={};
 function pano(g,o){   // o: {W,alt,id,t,ts,alay,tur,mk,dpr,durgun}
  var T=takim(o.id),h=clamp(o.W*.031,11,17),y=o.alt-h,m,renk=T.renk[1],zemin='#07080b';
  if(o.alay>=0&&o.alay<9&&!o.durgun){m=o.tur==='gol'?T.gol:T.kacti;}else m=T.led[o.durgun?0:Math.floor(o.ts/6.5)%T.led.length];
+ var soz=!o.durgun&&D.tezahurat&&D.tezahurat.koroSoz?D.tezahurat.koroSoz():'';if(soz)m=soz;   // tezahürat çalarken sözleri
  var ky=(o.id||'')+m+'|'+h+'|'+o.dpr,c=panoCache[ky];
  if(!c){var d=o.dpr,b=o.mk(8,8).getContext('2d');b.font='900 '+(h*.72)+'px Arial, sans-serif';var gm=b.measureText(m).width,gen=gm+h*4.2;c=o.mk(Math.ceil(gen*d),Math.ceil(h*d));var q=c.getContext('2d');q.scale(d,d);
   q.font='900 '+(h*.72)+'px Arial, sans-serif';q.textBaseline='middle';q.fillStyle=renk==='#17181c'?'#ffd34a':renk==='#d92f3e'?'#ff5a62':renk;q.fillText(m,h*3.4,h*.54);if(SIMGE[o.id])amblem(q,o.id,h*1.7,h*.5,h*.40);
@@ -172,7 +173,8 @@ function pano(g,o){   // o: {W,alt,id,t,ts,alay,tur,mk,dpr,durgun}
  g.save();g.beginPath();g.rect(0,y,o.W,h);g.clip();g.fillStyle=zemin;g.fillRect(0,y,o.W,h);
  var kay=o.durgun?0:(o.t*34)%c.gen,parlak=o.tur==='gol'&&o.alay>=0&&o.alay<2.4&&!o.durgun&&Math.sin(o.alay*18)>0;
  if(parlak){g.fillStyle=T.renk[1];g.globalAlpha=.35;g.fillRect(0,y,o.W,h);g.globalAlpha=1;}
- for(var x=-kay;x<o.W;x+=c.gen)g.drawImage(c,x,y,c.gen,h);
+ if(soz)g.drawImage(c,(o.W-c.gen)/2-h*.6,y,c.gen,h);   // söz ortada durur, okunur
+ else for(var x=-kay;x<o.W;x+=c.gen)g.drawImage(c,x,y,c.gen,h);
  g.fillStyle='rgba(0,0,0,.20)';for(var s=y+1;s<y+h;s+=2)g.fillRect(0,s,o.W,.6);   // ışık satırları
  g.fillStyle='rgba(255,255,255,.30)';g.fillRect(0,y,o.W,1);g.restore();}
 D.taraftar={ciz:ciz,bayraklar:bayraklar,pano:pano,bayrakDoku:bayrakDoku,amblem:amblem,TAKIM:TAKIM,_kartonDolu:kartonDolu,_koreo:koreo,_kur:kur,_sifirla:function(){tribunler={};dokuCache={};panoCache={};an={anahtar:'',t0:0};}};

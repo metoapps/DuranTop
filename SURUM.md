@@ -42,3 +42,4 @@ Ayrıntı için `DEGISIKLIK-<sürüm>.md` dosyalarına bak. Sıra: eskiden yeniy
 | 20261222f | Canlı yüzler: ağız açılıp kapanır, gözler kırpılır, ifade ana göre değişir (yalnız görsel) |
 | 20261222g | Yüzler dik ve çeneler tam, boyun çizgisi giderildi; hız göstergesi kalıcı değil (yalnız görsel) |
 | 20261222h | Oyuncuya özel tribün: renkli seyirci, amblemli bayraklar, kartonla ad, tezahürat panosu (yalnız görsel) |
+| 20261222i | Fero'nun gerçek kayıttan tezahüratı: açılışta "Fero!", golden sonra şarkı, sözleri panoda (yalnız ses ve görsel) |

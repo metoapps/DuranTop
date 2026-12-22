@@ -18,6 +18,15 @@ var OZEL_OLUMSUZ={
  latte:['Hollandalı hıyar seni','Baba sen topu mopu bırak paket atmaya devam et'],
  josh:['Çektiği şuta bak aq','senin çektiğin şutun anasını sikeyim','Yozgat\'a geri dön'],
  fero:['Gözünü sikeyim vurduğun yere bak!','Mars\'a gitti top aq','Karga marga kalmadı hepsi öldü amk']};
+/* Oyuncunun kendi tezahüratı: arkadaş grubunun gerçek ses kaydından çoğaltılmış koro. kisa: pozisyon açılınca; uzun: golden sonra. soz: [sn, satır] ışıklı panoda çıkar. */
+var KORO={fero:{kisa:'koro-fero-kisa',uzun:'koro-fero',sozKisa:[[0,'FERO!  FERO!  FERO!']],soz:[[0,'FERO BABA SEN ÇOK YAŞA'],[3.0,'CANIM FEDA OLSUN SANA'],[6.2,'HİÇBİR ŞEY DEĞİŞİLMEZ'],[8.9,'SENİN SEVGİNE BU DÜNYADA']]}};
+var koroSes={},koroIstek={},koroAktif=null,koroBekle=null;   // koroBekle: dosya inerken istenen çalma (4 sn geçerli)
+function koroHazirla(id){var K=KORO[id];if(!K||!acik||!kur())return;['kisa','uzun'].forEach(function(t){var ad=K[t];if(!ad||koroIstek[ad])return;koroIstek[ad]=true;getir(ad).then(function(b){if(b){koroSes[ad]=b;var w=koroBekle;if(w&&w.ad===ad&&ctx.currentTime<w.son&&!koroAktif)koro(w.id,w.tur,.1);}else koroIstek[ad]=false;},function(){koroIstek[ad]=false;});});}
+function koroSus(sure){var k=koroAktif;koroAktif=null;koroBekle=null;if(!k||!ctx)return;var t=ctx.currentTime,f=sure===undefined?.5:sure;try{var p=k.g.gain;if(p.cancelScheduledValues)p.cancelScheduledValues(t);p.setValueAtTime(t<k.bas?0:k.ses,t);if(p.linearRampToValueAtTime)p.linearRampToValueAtTime(0,t+f);k.s.stop(t+f+.05);}catch(e){}}
+function koro(id,tur,gecikme){var K=KORO[id];koroSus();if(!K||!sesAcik()||!kur())return 0;var b=koroSes[K[tur]];if(!b){koroBekle={ad:K[tur],id:id,tur:tur,son:ctx.currentTime+4};koroHazirla(id);return 0;}
+ var t=ctx.currentTime+Math.max(.02,gecikme||0),s=ctx.createBufferSource(),g=ctx.createGain(),v=tur==='uzun'?.85:.6;s.buffer=b;g.gain.setValueAtTime(v,ctx.currentTime);s.connect(g);g.connect(ana);s.start(t);
+ var k={s:s,g:g,bas:t,ses:v,sure:b.duration||0,soz:tur==='uzun'?K.soz:K.sozKisa};koroAktif=k;s.onended=function(){s.disconnect();g.disconnect();if(koroAktif===k)koroAktif=null;};return k.sure+(gecikme||0);}
+function koroSoz(){var k=koroAktif;if(!k||!ctx)return'';var u=ctx.currentTime-k.bas,m='';if(u<0||u>k.sure-.8)return'';k.soz.forEach(function(q){if(u>=q[0])m=q[1];});return m;}
 function tohum(seed){var s=Math.imul((seed|0)^0x9e3779b9,0x85ebca6b)>>>0;s^=s>>>13;s=Math.imul(s,0xc2b2ae35)>>>0;s^=s>>>16;s=s||1;var f=function(){s=(Math.imul(s,1664525)+1013904223)>>>0;var z=s^(s>>>15);return(Math.imul(z,0x2c1b3c6d)>>>0)/4294967296;};f();f();f();return f;}   // ardışık tohumlar bağımsız görünür
 function karis(a,r){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 /* Gol balonları: dört cümleden 3'ü, karışık sırayla (aynı seed aynı seçim). */
@@ -47,7 +56,7 @@ function cal(buf,oran,kesim,ses,sure){var t=ctx.currentTime+.02,s=ctx.createBuff
  s.connect(f);f.connect(g);g.connect(ana);s.start(t,0,sure*oran+.2);s.stop(t+sure+.05);}
 var api={
  seviyeAyarla:function(v){carpan=Math.max(0,Math.min(1,+v||0));if(ana)ana.gain.value=.9*carpan;},   // spiker, tribün ahhh/yuh ses düzeyi
- ayarla:function(v){acik=!!v;if(!acik&&spikerAktif){try{spikerAktif.stop();}catch(e){}spikerAktif=null;}if(acik&&kur()){if(ctx.state==='suspended'&&ctx.resume)ctx.resume();yukle();}},
+ ayarla:function(v){acik=!!v;if(!acik)koroSus(.05);if(!acik&&spikerAktif){try{spikerAktif.stop();}catch(e){}spikerAktif=null;}if(acik&&kur()){if(ctx.state==='suspended'&&ctx.resume)ctx.resume();yukle();}},
  golMetinleri:golMetinleri,
  /* golSes: spiker bağırışı. c = bağlam {altin, direk, falso, kose, sert, uzak, seri, tip}; büyük gollerde "gollazo" grubu. Dosya yoksa ses yok ('yok' döner). */
  golSes:function(seed,c){if(!sesAcik()||!kur())return null;c=c||{};var buyuk=!!(c.altin||c.direk||c.falso||c.kose||c.sert||c.uzak||c.seri>=3),ilk=buyuk?'gollazo':'gol',yedek=buyuk?'gol':'gollazo',liste=SPIKER[ilk].length?SPIKER[ilk]:SPIKER[yedek];
@@ -56,7 +65,8 @@ var api={
   var b=liste[((seed|0)%liste.length+liste.length)%liste.length],t=ctx.currentTime+.02,s=ctx.createBufferSource(),g=ctx.createGain(),d=Math.min(b.duration||4,8);
   if(spikerAktif){try{spikerAktif.stop();}catch(e){}}spikerAktif=s;s.onended=function(){s.disconnect();g.disconnect();if(spikerAktif===s)spikerAktif=null;};if(DT.ses&&DT.ses.spikerOncelik)DT.ses.spikerOncelik(d);s.buffer=b;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(1,t+.03);g.gain.setValueAtTime(1,t+Math.max(.1,d-.4));g.gain.linearRampToValueAtTime(.0001,t+d);s.connect(g);g.connect(ana);s.start(t);s.stop(t+d+.05);return'spiker';},
  alayMetinleri:alayMetinleri,GOL_SOZ:GOL_SOZ,GENEL_OLUMSUZ:GENEL_OLUMSUZ,OZEL_OLUMSUZ:OZEL_OLUMSUZ,
- ortam:function(){},            // eski sentez uğultusu kaldırıldı (düşük kalite); uyumluluk için boş
+ ortam:function(v){if(!v)koroSus(.3);},   // oyun ekranından çıkınca tezahürat susar
+ koro:koro,koroHazirla:koroHazirla,koroSus:koroSus,koroSoz:koroSoz,KORO:KORO,
  tezahurat:function(){},        // eski sentez alkış/koro kaldırıldı
  uh:function(){if(!sesAcik()||!kur()||!(ah||gol))return false;
   if(ah)cal(ah,1,6000,.9,Math.min(2.6,ah.duration));else cal(gol,.72,1100,.7,1.9);return true;},

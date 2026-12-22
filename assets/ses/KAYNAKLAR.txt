@@ -34,3 +34,6 @@ Bağlantılar:
 spiker-gollazo-1.mp3: golazo.mp3 kaydının ilk 4,5 saniyelik alıntısı.
 Kaynak: https://github.com/ApongsehIyan23/SportsBiz-Africa-Game/blob/main/public/assets/audio/golazo.mp3
 İşleme: mono 44,1 kHz, 100 Hz high-pass, -14 LUFS hedef, -1,5 dBTP limit, 0,3 sn çıkış. Kaynak deposunda ses için ayrı bir lisans belirtilmemiştir.
+
+TEZAHÜRAT (22 Aralık 2026)
+koro-fero-kisa.mp3, koro-fero.mp3  Grubun kendi ses kaydı (Güven gönderdi). Tek ses, perde ve zaman farklarıyla çoğaltılıp salon yankısı eklendi; altta gol-2.mp3 kaydından çok hafif uğultu var.
