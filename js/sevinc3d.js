@@ -1,8 +1,8 @@
 /* SONUÇ EKRANI (yalnız görsel): gol sevinci ve kaçırma tepkisi, sahadaki gerçekçi 3B bedenle ve oyuncunun kendi yüzüyle (assets/yuz, hafif büyük kafa).
  * Kişisel sevinç (imza): Latte buzlu lattesini pipetle içip kaldırır, Lort (otelci) resepsiyon zilini çalıp 28 numaralı odanın anahtarını uzatır, Josh bebeğini sallar, Fero (insan kaynakları) golün özgeçmişine "İŞE ALINDI" damgası vurup Belçika bayrağı açar, Meto kartal olur. Ortaklar: zıplayıp yumruk, uçan tekme (Mixamo paketi), alkış; breakdance yalnız Meto'da.
  * Yüz ya da beden paketi hazır değilse eski resimler çizilir. */
-(function(root){'use strict';var D=root.DT,SURUM='20261222d',yuzler={};
-var KAFA={meto:[.738,.770],lort:[.707,.708],fero:[.766,.788],latte:[.739,.740],josh:[.721,.735]};   // kesilen kafanın en/boy oranı: [mutlu, üzgün]
+(function(root){'use strict';var D=root.DT,SURUM='20261222f',yuzler={};
+var KAFA={meto:[[0.746,0.539,0.63],[0.774,0.565,0.682]],lort:[[0.715,0.543,0.657],[0.716,0.555,0.707]],fero:[[0.769,0.42,0.558],[0.798,0.445,0.574]],latte:[[0.751,0.559,0.675],[0.743,0.582,0.704]],josh:[[0.729,0.557,0.647],[0.738,0.57,0.655]]};   // [mutlu, üzgün]: kafanın en/boy oranı, göz bandının altı, burun dibi (yüksekliğe oranla)
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}function s01(a,b,t){t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t);}function mix(a,b,u){return a+(b-a)*u;}function mixV(a,b,u){return[mix(a[0],b[0],u),mix(a[1],b[1],u),mix(a[2],b[2],u)];}
 function yukle(id){['mutlu','uzgun'].forEach(function(m){var k=id+'-'+m;if(yuzler[k]||!root.Image)return;var im=new root.Image();yuzler[k]={im:im,ok:false};im.onload=function(){yuzler[k].ok=true;};im.src='assets/yuz/'+k+'.webp?v='+SURUM;});}
 /* ---------- kafa ağı: ön yüz (kabartma) + ense; ikisi de Head kemiğine bağlı ---------- */
@@ -14,7 +14,7 @@ function kafaAg(oran){
   if(yuz===0){z=25*Math.pow(d,.70);var nx=x/4.2,ny=(y-(CENE+BOY*.36))/6.5;z+=4.2*Math.exp(-nx*nx-ny*ny)+1.2*Math.exp(-Math.pow((y-CENE-BOY*.06)/6,2)-Math.pow(x/11,2));}else{x*=.80;y=CENE+BOY*.52+(y-CENE-BOY*.52)*.95;z=6-38*Math.pow(d,.55);}   // ense biraz dar: önden bakınca kulak arkasından taşmaz
  
   var n=[rx*.55,ry*.30,(yuz?-1:1)*Math.max(.35,d)],l=Math.hypot(n[0],n[1],n[2]);
-  V.push(x,y,MZ+z,n[0]/l,n[1]/l,n[2]/l,u*.5+(yuz?.5:0),v,1,1,1,0,0,0,0);}
+  V.push(x,y,MZ+z,n[0]/l,n[1]/l,n[2]/l,u,v,1,1,1,0,0,0,0);}
   for(iy=0;iy<NY;iy++)for(ix=0;ix<NX;ix++){var a=b+iy*(NX+1)+ix,c=a+NX+1;I.push(a,c,a+1,a+1,c,c+1);}}
  return{v:new Float32Array(V),i:new Uint16Array(I)};}
 /* ---------- eller: ağda parmak kemiği yok; kavrama, köşelerin bir silindirin çevresine sarılmasıyla yapılır ----------
@@ -156,10 +156,31 @@ function direk(t){   // direkten döndü: irkilme, çöküp başını tutma, son
 var SURE=5.8;
 function sec(id,o){   // hangi hareket
  if(!o.gol)return{f:o.tur==='direk_disari'?direk:kacti};
- var v=o.sevinc||0;if(id==='meto')return v===3?{dans:'breakdance'}:v===4?{dans:'flyingkick'}:{ad:v===1?'zipla':'',f:v===1?zipla:v===2?alkis:IMZA.meto};
+ var v=o.sevinc||0;if(id==='meto')return v===3?{dans:'breakdance'}:v===4?{dans:'flyingkick'}:{ad:v===1?'zipla':v===2?'alkis':'meto',f:v===1?zipla:v===2?alkis:IMZA.meto};
  return v===2?{f:alkis}:v===3?{dans:'flyingkick'}:{ad:v===1?'zipla':id,f:v===1?zipla:IMZA[id]||zipla};}
 function hazir(id,gol){var k=yuzler[id+'-'+(gol?'mutlu':'uzgun')];return!!(k&&k.ok&&D.vurusMocap&&D.vurusMocap.hazir()&&D.kaleciBeden&&D.kaleciBeden._kur());}
 /* ---------- çizim ---------- */
+/* ---------- canlı yüz ----------
+ * Yüz dosyası 6 karedir: 0 kapalı ağız, 1 gülümseme (üzgünde aralık), 2 yarı açık, 3 açık, 4 göz kapalı, 5 ense. Ağız 0..3 arasında akar; ağız kapanınca çene de kalkar. */
+function hece(t,L){var m=0;for(var i=0;i<L.length;i++){var k=L[i],u=s01(k[0]-.09,k[0]+.05,t)*(1-s01(k[0]+k[1]-.05,k[0]+k[1]+.10,t));m=Math.max(m,k[2]*u);}return m;}   // [başlangıç, süre, açıklık 0..3]
+function tempo(t,hz,a,b){return a+(b-a)*(.5-.5*Math.cos(t*hz*6.2832))*(.75+.25*Math.sin(t*hz*2.3));}
+var AGIZ={   // o ana uygun ağız: içerken kapalı, işe bakarken ciddi, bağırırken açık
+ latte:function(t){var ic=s01(.55,.95,t)*(1-s01(2.35,2.6,t));return mix(Math.max(1-.35*ic,hece(t,[[2.62,.40,3],[3.30,.42,3],[3.90,.42,3],[4.55,.35,2.4]])),0,ic);},
+ fero:function(t){var ci=s01(.45,.8,t)*(1-s01(1.52,1.6,t));return mix(Math.max(1,hece(t,[[1.60,.42,3],[2.75,.30,2.2],[3.22,.55,3],[4.02,.60,3],[4.85,.3,2]])),0,ci);},
+ lort:function(t){return Math.max(1,hece(t,[[1.03,.22,2.6],[1.40,.22,2.6],[1.77,.24,3],[2.95,.26,2.3],[3.30,.34,3],[4.0,.24,2],[4.36,.24,2.4]]));},
+ josh:function(t){return Math.max(1,hece(t,[[.95,.55,1.9],[1.85,.55,2.1],[2.85,.50,1.8],[3.65,.70,2.2],[4.75,.35,1.7]]));},   // ninni mırıldanır
+ meto:function(t){return Math.max(1,hece(t,[[.45,.25,1.8],[1.35,.95,3],[2.75,.45,2.6],[3.32,.60,3],[4.25,.45,2.6]]));},
+ zipla:function(t){return Math.max(1,hece(t,[[.55,.45,3],[1.35,.45,3],[2.12,.65,3],[3.05,.30,2.5],[3.55,.30,2.7],[4.05,.30,2.5],[4.5,.30,2.7]]));},
+ alkis:function(t){return mix(1,tempo(t,1.35,1,3),s01(.25,.6,t));},
+ tekme:function(t){return tempo(t+.2,.55,1.2,3);},
+ kacti:function(t){return hece(t,[[.02,.75,3],[1.35,.40,1],[2.75,.80,1],[4.75,.35,1.2]]);},   // "aaah" → dudak büker → oflar
+ direk:function(t){return hece(t,[[.0,.50,3],[.85,.35,2],[3.05,.30,2],[3.45,.30,2.4],[3.95,.40,2],[4.6,.3,1.3]]);}};   // "olamaz!" ... "nasıl girmez?"
+function kirp(t,tohum,gol){var s=0,i,k=.55+tohum*.35;for(i=0;i<40&&k<t+.3;i++){var x=(t-k)/.17;if(x>0&&x<1)s=Math.max(s,Math.sin(Math.PI*x));var f=Math.sin((i+1)*12.9898+tohum*78.2)*43758.5453;f-=Math.floor(f);k+=(gol?1.7:1.5)+f*1.9;if(f>.82)k-=1.45;}return clamp(s*1.35,0,1);}
+function yuzHali(id,ad,gol,tur,t,olcu){
+ var dn=t%(SURE+.6),A=gol?(AGIZ[(ad||'').replace('+','')]||(ad===undefined||ad===''?AGIZ.alkis:AGIZ.tekme)):AGIZ[tur==='direk_disari'?'direk':'kacti'],a=clamp(A(dn),0,3),i=Math.min(2,Math.floor(a)),g=kirp(t,({meto:0,lort:1,fero:2,latte:3,josh:4})[id]||0,gol);
+ if(!gol){var yum=tur==='direk_disari'?s01(1.0,1.15,dn)*(1-s01(2.0,2.2,dn)):s01(.75,.95,dn)*(1-s01(1.65,1.85,dn));g=Math.max(g,yum);}   // acı: gözler bir süre kapalı
+ else if(ad==='latte')g=Math.max(g,s01(1.15,1.35,dn)*(1-s01(2.05,2.25,dn)));   // yudumun tadı
+ return{agiz:[i,i+1,s01(.32,.68,a-i),g],olcu:[olcu[1],olcu[2],.055*(1-clamp(a/3,0,1))]};}
 function tasi(b,i,v){var o=i*16;return[0,1,2].map(function(k){return b[o+k]*v[0]+b[o+4+k]*v[1]+b[o+8+k]*v[2]+b[o+12+k];});}
 function ciz(g,o){
  var id=o.id,gol=!!o.gol,t=D.AYAR&&D.AYAR.hareket===false?2:Math.max(0,o.time||0);if(gol&&id==='meto'&&o.sevinc===3)return false;   // Meto'nun breakdance'i: kendi tam 3B kafasıyla (js/meto3d.js); kabartma yüz yandan bozulur
@@ -174,13 +195,13 @@ function ciz(g,o){
  function ek(m){var b=R.joints[K.ix[m]],cy=Math.cos(yaw),sy=Math.sin(yaw);return pr([b[0]*cy+b[2]*sy,b[1],-b[0]*sy+b[2]*cy]);}
  var lf=ek('LeftFoot'),rf=ek('RightFoot'),hv=clamp((o.y-Math.max(lf.y,rf.y))/o.height-.05,0,.5);
  g.save();g.fillStyle='rgba(0,0,0,'+(.30-.4*hv).toFixed(3)+')';g.beginPath();g.ellipse((lf.x+rf.x)/2,o.y+2,o.height*(.21-.2*hv),o.height*.040,0,0,Math.PI*2);g.fill();g.restore();
- var ok=D.meto3d._cizKemik(g,{id:'portre-'+id+(gol?'-m':'-u')+'-'+(h.ad||''),yaw:yaw,viewport:o.viewport,gait:{},project:pr},R,{keskin:true,uclar:ust,gizli:p&&p.gizli,boya:function(_,m,src){var a=D.vurusMocap._boya(id,m,src,true);if(m===3){if(don.sag)kavra(a,'Right',don.sag);if(don.sol)kavra(a,'Left',don.sol);}return a;},sirt:function(_,tv){return D.vurusMocap._sirt(id,tv);},
-  parca:[{ad:'yuz',ag:kafaAg(KAFA[id][gol?0:1]),im:yuz.im,kemik:K.ix.Head}].concat(don.parca?don.parca(K.ix):[])});
+ var ok=D.meto3d._cizKemik(g,{id:'portre-'+id+(gol?'-m':'-u')+'-'+(h.ad||''),yaw:yaw,viewport:o.viewport,gait:{},project:pr},R,{keskin:true,uclar:ust,gizli:p&&p.gizli,yuzHal:yuzHali(id,h.ad,gol,o.tur,t,KAFA[id][gol?0:1]),boya:function(_,m,src){var a=D.vurusMocap._boya(id,m,src,true);if(m===3){if(don.sag)kavra(a,'Right',don.sag);if(don.sol)kavra(a,'Left',don.sol);}return a;},sirt:function(_,tv){return D.vurusMocap._sirt(id,tv);},
+  parca:[{ad:'yuz',ag:kafaAg(KAFA[id][gol?0:1][0]),im:yuz.im,kemik:K.ix.Head}].concat(don.parca?don.parca(K.ix):[])});
  if(!ok)return false;
  if(p&&p.din!==undefined){var zl=ek('LeftHand');VUR.forEach(function(v,i){var u=(p.din-v)/.55;if(u<=0||u>=1)return;g.save();g.globalAlpha=1-u;g.strokeStyle='#ffe08a';g.lineWidth=Math.max(1.5,o.height*.008);var x=zl.x-o.height*.045,y=zl.y-o.height*.055;
   [-1,1].forEach(function(s){[.075,.115].forEach(function(r){g.beginPath();g.arc(x,y,o.height*(r+.05*u),s>0?-.75:Math.PI-.05,s>0?.05:Math.PI+.75);g.stroke();});});g.fillStyle='#ffe9a8';g.shadowColor='#000';g.shadowBlur=4;g.font='bold '+Math.round(o.height*.062)+'px Arial';g.textAlign='center';g.fillText('DİN!',x+(i-1)*o.height*.13+(i===1?o.height*.17:(i-1)*o.height*.08),y-o.height*(.02+.05*u));g.restore();});}
  if(gol&&D.sevinc&&D.sevinc.konfeti&&!(D.AYAR&&D.AYAR.hareket===false))D.sevinc.konfeti(g,o,t);
  if(gol&&D.sevinc){g.save();g.textAlign='center';g.font='bold '+Math.max(11,Math.min(15,o.height*.055))+'px Arial';g.fillStyle='#f5e8ca';g.shadowColor='#000';g.shadowBlur=3;g.fillText(D.sevinc.names[id]||'',o.x,o.y+22);g.restore();}
  return true;}
-D.sevinc3d={yukle:yukle,hazir:hazir,ciz:ciz,SURE:SURE,_durus:durus,_hareket:{imza:IMZA,zipla:zipla,alkis:alkis,kacti:kacti,direk:direk},_sec:sec};
+D.sevinc3d={yukle:yukle,hazir:hazir,ciz:ciz,SURE:SURE,_durus:durus,_hareket:{imza:IMZA,zipla:zipla,alkis:alkis,kacti:kacti,direk:direk},_sec:sec,_yuzHali:yuzHali};
 })(typeof globalThis!=='undefined'?globalThis:window);
