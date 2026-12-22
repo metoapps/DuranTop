@@ -6,11 +6,11 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v));}function ease(t){t=clamp
 function aci(a,b){var d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d;}
 // ten/forma/şort/çorap/krampon/saç/şerit; kel: saç ve gözlük yok
 var KIT={
- meto:{ten:'#b98a6c',forma:'#2b2d35',sort:'#212229',corap:'#25272e',krampon:'#d92532',sac:'#1c1713',serit:'#e63946',yazi:'#ffffff'},
- lort:{ten:'#c99a7c',forma:'#1455c7',sort:'#1455c7',corap:'#f0f0f0',krampon:'#1b62e0',sac:'#2b2019',serit:'#ffffff',yazi:'#ffffff'},
- fero:{ten:'#c99a7c',forma:'#ececec',sort:'#1d1e22',corap:'#f0f0f0',krampon:'#1b1c20',sac:'#c99a7c',serit:'#1a1a1a',yazi:'#161616',kel:true},
- latte:{ten:'#b98a6c',forma:'#c01f30',sort:'#1a1b20',corap:'#1d1e22',krampon:'#e02737',sac:'#15110f',serit:'#17181b',yazi:'#ffffff'},
- josh:{ten:'#c0906f',forma:'#55248a',sort:'#1c1b22',corap:'#4b2079',krampon:'#dba52f',sac:'#17120f',serit:'#e8bc56',yazi:'#ffffff'}};
+ meto:{ten:'#e1926f',forma:'#2b2d35',sort:'#212229',corap:'#25272e',krampon:'#d92532',sac:'#1c1713',serit:'#e63946',yazi:'#ffffff'},
+ lort:{ten:'#d8916f',forma:'#1455c7',sort:'#1455c7',corap:'#f0f0f0',krampon:'#1b62e0',sac:'#2b2019',serit:'#ffffff',yazi:'#ffffff'},
+ fero:{ten:'#d88e75',forma:'#ececec',sort:'#1d1e22',corap:'#f0f0f0',krampon:'#1b1c20',sac:'#d88e75',serit:'#1a1a1a',yazi:'#161616',kel:true},
+ latte:{ten:'#dc825c',forma:'#c01f30',sort:'#1a1b20',corap:'#1d1e22',krampon:'#e02737',sac:'#15110f',serit:'#17181b',yazi:'#ffffff'},
+ josh:{ten:'#e6a17c',forma:'#55248a',sort:'#1c1b22',corap:'#4b2079',krampon:'#dba52f',sac:'#17120f',serit:'#e8bc56',yazi:'#ffffff'}};
 function load(){
  if(durum.promise)return durum.promise;if(!root.fetch||!D.meto3d)return Promise.resolve(false);durum.status='loading';
  function al(ad){return fetch('assets/meto3d/vurus-frikik.'+ad+'?v='+SURUM).then(function(r){if(!r.ok)throw Error('HTTP '+r.status);return r;});}
@@ -60,10 +60,13 @@ function kemikler(o){
 function cift(k){var a=new Float32Array(k.length*2);a.set(k,0);a.set(k,k.length);return a;}
 /* ---------- forma ---------- */
 function lin(hex){var v=parseInt(hex.slice(1),16);return[v>>16,(v>>8)&255,v&255].map(function(x){return Math.pow(x/255,2.2);});}
-function boya(id,mesh,kaynak){   // mesh 3: gövde. Sınıf: 1 ten, 2 forma, 3 şort, 4 çorap, 5 krampon, 6 saç, 7 şerit, 8 eski yazı, 9 taban, 10 gözlük, 11 saç telleri
- var K=KIT[id]||KIT.meto,a=new Float32Array(kaynak);if(mesh!==3)return a;
+function boya(id,mesh,kaynak,portre){   // portre: Meto'nun kafası, saçı ve gözlüğü gizlenir; yerine oyuncunun kendi yüzü gelir
+    // mesh 3: gövde. Sınıf: 1 ten, 2 forma, 3 şort, 4 çorap, 5 krampon, 6 saç, 7 şerit, 8 eski yazı, 9 taban, 10 gözlük, 11 saç telleri
+ var K=KIT[id]||KIT.meto,a=new Float32Array(kaynak);if(mesh!==3){if(portre)for(var g=0;g<a.length;g+=15){a[g]=0;a[g+1]=405;a[g+2]=6;}return a;}
  var ten=lin(K.ten),renk={1:ten,2:lin(K.forma),3:lin(K.sort),4:lin(K.corap),5:lin(K.krampon),6:lin(K.sac),7:lin(K.serit),8:lin(K.forma),11:lin(K.sac)};
- for(var i=0;i<durum.sinif.length;i++){var s=durum.sinif[i],r=renk[s],p=i*15;if(r){a[p+8]=r[0];a[p+9]=r[1];a[p+10]=r[2];}
+ for(var i=0;i<durum.sinif.length;i++){var s=durum.sinif[i],r=renk[s],p=i*15;if(s===2&&Math.abs(a[p])>72)r=renk[7];   // kol ağzı şeridi
+  if(r){a[p+8]=r[0];a[p+9]=r[1];a[p+10]=r[2];}
+  if(portre&&(s===6||s===10||s===11||(s===0&&a[p+1]>386)||(s===1&&a[p+1]>399&&Math.abs(a[p])<30))){a[p]=0;a[p+1]=400;a[p+2]=6;}
   if(K.kel&&(s===10||s===11)){a[p]=0;a[p+1]=415;a[p+2]=8;}}
  return a;}
 function sirt(id,tuval){var K=KIT[id]||KIT.meto,c=tuval(256,256),g=c.getContext('2d'),kisi=(D.KARAKTER||[]).filter(function(k){return k.id===id;})[0]||{};
@@ -71,5 +74,5 @@ function sirt(id,tuval){var K=KIT[id]||KIT.meto,c=tuval(256,256),g=c.getContext(
 function ciz(g,o){
  if(!hazir()){if(durum.status==='idle')load();return false;}
  return D.meto3d._cizKemik(g,o,kemikler(o),{boya:boya,sirt:sirt});}
-D.vurusMocap={load:load,durum:durum,hazir:hazir,yerlestir:yerlestir,ciz:ciz,_poz:poz,_kayitSec:kayitSec,_yukseklik:yukseklik,_kemikler:kemikler,_kit:KIT};
+D.vurusMocap={load:load,durum:durum,hazir:hazir,yerlestir:yerlestir,ciz:ciz,_poz:poz,_boya:boya,_sirt:sirt,_kayitSec:kayitSec,_yukseklik:yukseklik,_kemikler:kemikler,_kit:KIT};
 })(typeof globalThis!=='undefined'?globalThis:window);

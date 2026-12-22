@@ -101,7 +101,7 @@
   var VURUS_POZ = ['vurus1','vurus2','vurus3','bekle'];
   function karakterHazir(id) {return VURUS_POZ.every(function(p){return !!gorseller[id+'_'+p];});}
   function karakterYukle(id) {
-    if(DT.vurusMocap)DT.vurusMocap.load();   // arka planda; hazır olana kadar eski çizim
+    if(DT.vurusMocap)DT.vurusMocap.load();if(DT.sevinc3d)DT.sevinc3d.yukle(id);   // arka planda; hazır olana kadar eski çizim
     var modelReady=id==='meto'&&DT.meto3d?DT.meto3d.load():Promise.resolve(true);
     if(karakterHazir(id))return modelReady.then(function(){return true;});
     if(karakterIstekleri[id])return karakterIstekleri[id];
@@ -566,6 +566,8 @@
   }
 
   function onSpriteCiz(g, karakter, poz, cx, taban, boy, durum) {
+    // Gerçekçi beden + oyuncunun kendi yüzü (js/sevinc3d.js); hazır değilse aşağıdaki eski çizimler.
+    if(DT.sevinc3d&&durum&&DT.sevinc3d.ciz(g,{id:karakter,x:cx,y:taban,height:boy,time:durum.sure||0,gol:!!durum.gol,sevinc:durum.sevinc,tur:durum.tur,viewport:{width:W,height:H,dpr:dpr}}))return;
     // LORT keeps the same articulated body in the goal close-up.
     if(karakter==='lort'&&durum&&DT.lortBody&&DT.futbolcu3d&&gorseller.lort_bekle&&gorseller.lort_vurus1){   // golde de kaçırmada da aynı 3B gövde (2B resme dönmez)
       var lt=DT.AYAR&&DT.AYAR.hareket===false?2:(durum.sure||0);

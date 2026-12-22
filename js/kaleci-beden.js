@@ -118,6 +118,7 @@ function coz(h,top){
  var en=X_[ix.Hips][1];if(en<.17){var kk=.17-en;['Hips','Spine','Spine1'].forEach(function(b,i){X_[ix[b]][1]+=kk*(1-i*.3);});}
  // baş: topa bakar (sınırlı)
  var bas=h.Qg,hiza=qm(qx(X,.10),YUZ);bas=qk(h.Qg,hiza,h.bak?.42:.75);
+ if(h.basQ)bas=h.basQ;
  if(top){var b0=add(X_[ix.Neck],[0,.15,0]),yb=unit(sub(top,b0));if(yb[2]<-.05){var Qt=qm(qx(Y,Math.atan2(-yb[0],-yb[2])),qm(qx(X,Math.asin(clamp(yb[1],-.7,.7))),YUZ));bas=qk(bas,Qt,.45);}}
  Q[ix.Neck]=qk(h.Qg,bas,.4);cocuk(ix.Head,bas);
  [['Left',0],['Right',1]].forEach(function(a){var s=a[0],i=a[1],kl=K.kol[s],bc=K.bacak[s],sg=i?-1:1;   // ağın "Left" tarafı, topa bakan kalecide x− tarafıdır
@@ -161,5 +162,5 @@ function ciz(g,project,k,z,opt){
  if(!hazir())return false;var top=opt&&opt.top?[opt.top.x,opt.top.y,opt.top.z]:null,a=hedef(k,z,opt||{}),c=coz(a.h,top),m=matris(c,z),U=K.U;
  D.kaleci3d.golge(g,project,{hip:c.X[K.ix.Hips],bas:c.X[K.ix.Head],l:c.X[K.ix.LeftFoot],r:c.X[K.ix.RightFoot]},z);
  return D.meto3d._cizKemik(g,{id:'kaleci',yaw:0,viewport:opt.viewport,gait:{},project:function(v){return project(v[0]*U,(v[1]-8)*U,z+v[2]*U);}},m,{boya:boya,sirt:sirt,yuz:yuzDoku});}
-D.kaleciBeden={hazir:hazir,ciz:ciz,_hedef:hedef,_coz:coz,_cizelge:cizelge,_k:function(){return K;}};
+D.kaleciBeden={hazir:hazir,ciz:ciz,_hedef:hedef,_coz:coz,_cizelge:cizelge,_k:function(){return K;},_kur:function(){if(!kur())return false;if(!K.avuc)K.avuc={Left:unit([-.67,-.69,-.27]),Right:unit([.67,-.69,-.27])};return true;},_matris:matris,_m:{qx:qx,qm:qm,qk:qk,YUZ:YUZ}};
 })(typeof globalThis!=='undefined'?globalThis:window);

@@ -28,7 +28,7 @@ for(const AD of ['breakdance','flyingkick']){const M=JSON.parse(fs.readFileSync(
  OZET.push(AD+' '+bin.length+' bayt/'+M.frames+' kare, süreklilik '+maxJump.toFixed(1)+', döngü '+loopJump.toFixed(1)+', kayma '+maxDrift.toFixed(0));}
 // dönüşüm: Meto artık beş sevinç arasında döner (kalıcı sayaç), diğerleri değişmez
 const map={},st={getItem(k){return map[k]||null},setItem(k,v){map[k]=v}};const W=()=>{const r={DT:{},localStorage:st};vm.createContext(r);for(const f of ['futbolcu3d','sevinc'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8'),r);return r.DT;};
-const S=W();assert.deepEqual([0,1,2,3,4,5].map(()=>S.sevinc.next('meto')),[0,1,2,3,4,0]);assert.deepEqual([0,1,2].map(()=>S.sevinc.next('lort')),[1,0,1]);
+const S=W();assert.deepEqual([0,1,2,3,4,5].map(()=>S.sevinc.next('meto')),[0,1,2,3,4,0]);assert.deepEqual([0,1,2,3,4].map(()=>S.sevinc.next('lort')),[1,0,2,3,1]);
 // paket hazır değilken sevinç 3 güvenle yumruk sevincine (0) düşer: model yoksa çizim false döner, istisna yok
 for(const v of [3,4])assert.equal(D.meto3d.draw({},{id:'meto',project:()=>({x:0,y:0,d:1}),metoCelebration:{time:1,variant:v}}),false);
 console.log('PASS Meto Mixamo sevinçleri: '+OZET.join('; ')+'; ağ eşleşmesi tam, döngü dikişsiz, beş sevinç dönüşümü, yedeğe düşme');

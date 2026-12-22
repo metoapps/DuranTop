@@ -37,3 +37,4 @@ Ayrıntı için `DEGISIKLIK-<sürüm>.md` dosyalarına bak. Sıra: eskiden yeniy
 | 20261102a | Kupada rüzgâr (kural 15, yeni haftadan), 3 oyun düzeltmesi |
 | 20261222b | Üç gerçek hareket kaydıyla koşu ve vuruş, beş oyuncuya ortak 3B beden ; koşu köşeyi ele vermez (yalnız görsel) |
 | 20261222c | Gerçekçi kaleci bedeni ve dalışı; file çizim sırası düzeltmesi (yalnız görsel) |
+| 20261222d | Sevinç ve üzülme ekranı: gerçekçi beden + oyuncunun kendi yüzü, kişisel sevinçler (yalnız görsel) |

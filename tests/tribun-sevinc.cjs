@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('p
 function world(storage){let r={DT:{},localStorage:storage};vm.createContext(r);for(const n of ['futbolcu3d','sevinc','tribun'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/'+n+'.js'),'utf8'),r);return r.DT;}
 const map={},storage={getItem(k){return map[k]||null},setItem(k,v){map[k]=v}},D=world(storage);
 for(const id of ['meto','lort','latte','josh','fero']){
- assert.deepEqual([D.sevinc.next(id),D.sevinc.next(id),D.sevinc.next(id),D.sevinc.next(id)],id==='meto'?[0,1,2,3]:[1,0,1,0]);
+ assert.deepEqual([D.sevinc.next(id),D.sevinc.next(id),D.sevinc.next(id),D.sevinc.next(id)],id==='meto'?[0,1,2,3]:[1,0,2,3]);
  let previous;for(let j=0;j<330;j++){const r=D.futbolcu3d.rig({sevinc:{id,time:j/60}});for(const n of Object.values(r.nodes))assert(n.every(Number.isFinite));
   for(const side of ['l','r'])for(const [a,b,len] of [['s','e',55],['e','h',55],['hip','k',72],['k','f',72]]){const x=r.nodes[a+side],y=r.nodes[b+side];assert(Math.abs(Math.hypot(...x.map((v,k)=>v-y[k]))-len)<1e-7);}
   if(previous)for(const k of ['hl','hr','head'])assert(Math.hypot(...r.nodes[k].map((v,i)=>v-previous[k][i]))<15,'continuous '+id+' '+k);previous=r.nodes;
